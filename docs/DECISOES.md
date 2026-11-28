@@ -1208,7 +1208,7 @@ Não há correção para as várias comparações: cada ficha lê uma região s�
 - A correlação discorda da comparação em 26: em 16, a comparação vai na direção do conjunto e a correlação é praticamente nula ou negativa (Sorriso é uma delas); em 10, a correlação é positiva e a comparação não vai.
 - Café arábica, das 44: 4, 23, 6 e 11, com 5 discordâncias.
 
-**Termos.** A página inicial passou a nomear o "197 de 217" com o mesmo termo da ficha, "correlação positiva entre o balanço hídrico e o rendimento". O README e a METODOLOGIA usam a forma técnica da mesma medida ("e a anomalia de rendimento"). A página Método ainda não tem esse texto.
+**Termos.** A página inicial passou a nomear o "197 de 217" com o mesmo termo da ficha, "correlação positiva entre o balanço hídrico e o rendimento". O README e a METODOLOGIA usam a forma técnica da mesma medida ("e a anomalia de rendimento"). A página Método usa os mesmos termos, na seção "O conjunto e cada região".
 
 **Outros dois ajustes da revisão.** A anomalia de dias de calor da última safra é escrita em palavras ("4 dias acima de 32 °C a menos que o normal"), porque "−4 em relação à normal" se lia como temperatura negativa. O número vem sem sinal, pelo novo formato `absint`, e o sentido fica no texto. As notas sobre o milho e o café aparecem só quando se aplicam ao município (nada sobre café onde ele não produz café) e antes das figuras do risco.
 
@@ -1259,3 +1259,21 @@ Pedido do usuário (2026-11-20): o gráfico de pontos das safras estaduais, até
 **Teste.** Cada faixa tem tantos pontos quanto o `headline` conta, a fração dos marcados abaixo da tendência é a do rótulo, cada ponto está do seu lado da linha e nenhum se sobrepõe. O teste pegou um ponto quase sobre a linha que caía do lado errado: os pontos eram arredondados a 0,1 unidade, e a linha do zero não. A linha passou a ser arredondada do mesmo jeito.
 
 O 73% continua na primeira tela no computador, ao lado do título: o gráfico novo fica abaixo da figura do Rio Grande do Sul.
+
+## Produto web: página Método (fase 12)
+
+A página segue o rascunho editorial do Método (página 9 do PDF), com os ajustes da direção combinada: título e abertura em serifa, os links para conferir o trabalho ao lado (código, dbt docs, pacote de dados desta versão, relatório de validação e metodologia), e as seções:
+- **O caminho do dado:** seis etapas numeradas, das fontes ao site, cada uma com o seu volume.
+- **As escolhas que mudam os números:** rendimento como soma da produção ÷ soma da área, valor real só a partir de 1995, quebra do café em 2002, arábica e canéfora só desde 2012, janela crítica, normal climatológica, tendência, classes de seca e de calor e a região no lugar do município.
+- **A validação:** IBGE (células comparadas, com a definição ao lado), Conab, testes do dbt e sensibilidade.
+- **O conjunto e cada região:** o "197 de 217" contra o resultado de cada região, com o poder baixo de uma série curta explicado e as quatro leituras da ficha, nos mesmos termos dela.
+- **Registro de correções:** as seis correções que mudaram números ou leituras.
+- **Fontes e citações.**
+
+**Só números do pacote.** Pela regra dos números, todo número impresso cita um arquivo do pacote: `catalog.json` (municípios, anos, parâmetros), `method.json` (validação e testes), `analysis.json` (o achado do conjunto) e `manifest.json` (fontes, arquivos e vértices da malha). Dois conjuntos de números não estão no pacote: os volumes do pipeline (linhas da PAM, do clima diário) e os resultados da análise de sensibilidade. A página os descreve em palavras: os volumes ficam no README, e a sensibilidade na VALIDACAO, com link na própria seção. Publicá-los no pacote fica como possibilidade para o ciclo de dados. Pelo mesmo motivo, "SHA-256" virou "um hash de integridade".
+
+**Fontes.** Cada fonte repetia o nome no título e na citação logo abaixo: ficou só a citação, como título da fonte. Os rótulos da lista de detalhes (Publicação, Período, Uso no projeto, Condições de uso, Endereço) saíram da monoespaçada, porque são texto.
+
+**Etapas numeradas.** Os números das etapas são os marcadores da própria lista (`<ol data-structural="list">`, números estruturais). A grade de cada etapa fica num elemento interno: com a grade no `<li>`, ele deixava de ser item de lista e o marcador sumia.
+
+**Lançamento.** O Método perdeu o aviso de "em construção" e o `noindex` e entrou no sitemap. Todas as páginas do site estão no ar.

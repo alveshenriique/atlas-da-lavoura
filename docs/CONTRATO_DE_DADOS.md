@@ -90,8 +90,8 @@ Os tamanhos com gzip abaixo são os da versão 2026.11.08, com os dados completo
 |---|---|---|---|---|
 | `catalog.json` | catalog | todas | na abertura | 2 KiB |
 | `municipalities.json` | municipalities | Município (no build); busca da Análise e de Municípios; Explorar (nomes e primeiro ano) | na ficha, só no build; na busca, no primeiro foco do campo; no Explorar, na primeira interação com o mapa ou a tabela, ou num ano anterior ao último primeiro ano (os municípios criados depois aparecem como ainda não existentes) | 61 KiB |
-| `analysis.json` | analysis | Análise; Explorar (decomposição, no build) | na abertura; no Explorar, só no build | 33 KiB |
-| `method.json` | method | Método | na abertura | 8 KiB |
+| `analysis.json` | analysis | Análise; Explorar (decomposição, no build); Método (o achado do conjunto, no build) | na abertura; no Explorar e no Método, só no build | 33 KiB |
+| `method.json` | method | Método | só no build: a página vem pronta no HTML, e o navegador não baixa o arquivo | 8 KiB |
 | `explore/<série>/<medida>.json` (24) | explore | Explorar | a soja na abertura; as demais ao trocar o filtro | 10 a 434 KiB (soja 189, milho 434) |
 | `places/country.json` | place | Explorar, Município | no Explorar, na abertura; na ficha do município, só no build | 4 KiB |
 | `places/macro_region/<id>.json` (5) | place | — | sob demanda | 4 KiB |
@@ -100,7 +100,7 @@ Os tamanhos com gzip abaixo são os da versão 2026.11.08, com os dados completo
 | `geo/municipalities.topo.json` | topology | Explorar | na abertura | 290 KiB |
 | `geo/states.topo.json` | topology | Análise; Explorar (contorno inicial); Município (contorno da UF no minimapa) | ao chegar à seção da fronteira; no Explorar e no Município, no build (o desenho vai no HTML) | 13 KiB |
 | `geo/state/<UF>.topo.json` (27) | topology | Explorar (zoom), Município (minimapa) | no Explorar, sob demanda; no Município, só no build (o minimapa vai no HTML, em SVG) | 1 a 151 KiB |
-| `manifest.json` | manifest | — (auditoria e release) | — | — |
+| `manifest.json` | manifest | auditoria e release; Método (no build: número de fontes, de arquivos e de vértices da malha na origem) | no Método, só no build | — |
 
 **`catalog.json`.** O ponto de entrada. Traz:
 - `series`: a tabela das séries, com nomes, unidade, área e anos;

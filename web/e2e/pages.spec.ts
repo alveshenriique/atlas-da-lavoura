@@ -7,7 +7,7 @@ const pages = [
   { path: "/", heading: "Quando falta chuva na floração, a soja rende menos", nav: "Análise", title: "Análise" },
   { path: "/explorar/", heading: /^Onde se produz soja\s*, em toneladas\s*, em\s+2025$/, nav: "Explorar", title: "Explorar" },
   { path: "/municipios/", heading: "Municípios", nav: "Municípios", title: "Municípios" },
-  { path: "/metodo/", heading: "Método", nav: "Método", title: "Método" },
+  { path: "/metodo/", heading: "Como cada número deste site foi produzido", nav: "Método", title: "Método" },
   { path: "/municipio/5107925/", heading: "Sorriso", nav: "Municípios", title: "Sorriso (MT)" },
 ];
 
@@ -52,7 +52,7 @@ test("the Método page lists every source of the catalog in one format", async (
   await page.goto("/metodo/");
   const base = await page.evaluate(() => document.documentElement.dataset.dataBase ?? "");
   const catalog = (await (await request.get(`${base}catalog.json`)).json()) as {
-    sources: Record<string, { name_pt: string }>;
+    sources: Record<string, { name_pt: string; attribution_pt: string }>;
   };
   const sources = page.locator("#fontes .source");
   await expect(sources).toHaveCount(Object.keys(catalog.sources).length);
@@ -62,7 +62,13 @@ test("the Método page lists every source of the catalog in one format", async (
     ),
   );
   expect(new Set(shapes).size).toBe(1);
+  // The full citation is each source's heading; its name is not repeated apart from it.
   for (const source of Object.values(catalog.sources)) {
-    await expect(sources.getByRole("heading", { level: 3, name: source.name_pt })).toBeVisible();
+    const citation = source.attribution_pt.replace(/^Fonte:\s*/u, "");
+    await expect(sources.getByRole("heading", { level: 3, name: citation })).toBeVisible();
   }
+  expect(await sources.locator(".source__name").count()).toBe(0);
+  // The labels of the details are text, in the sans, not in the mono of the numbers.
+  const label = await sources.first().locator("dt").first().evaluate((dt) => getComputedStyle(dt).fontFamily);
+  expect(label).toMatch(/IBM Plex Sans/);
 });

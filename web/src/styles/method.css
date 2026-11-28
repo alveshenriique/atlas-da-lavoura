@@ -1,0 +1,258 @@
+/* Método (pages/metodo.astro), after the approved editorial draft (page 9) with the combined
+   direction: a serif title and deck, the links to check the work beside them, the path of the
+   data as numbered rows, and the corrections as a list of short cards. Colours, fonts and sizes
+   come from tokens.css. */
+
+.method {
+  padding-block: 1.5rem 3rem;
+}
+
+.method__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem var(--gutter);
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--color-grid);
+}
+
+@media (min-width: 64rem) {
+  .method__head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .method__intro {
+    grid-column: 1 / span 8;
+  }
+
+  .method__links {
+    grid-column: 9 / -1;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--color-grid);
+  }
+}
+
+.method__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--size-display, 3.25rem);
+  line-height: 1.1;
+  margin: 0.3rem 0 0.9rem;
+  text-wrap: balance;
+}
+
+.method__deck {
+  font-family: var(--font-serif);
+  font-size: var(--size-deck);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  max-width: 44rem;
+  margin: 0;
+}
+
+.method__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.method__links li + li {
+  margin-top: 0.4rem;
+}
+
+.method__links a {
+  display: inline-block;
+  min-height: 1.5rem;
+  color: var(--color-text);
+}
+
+.method__section {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-grid);
+}
+
+.method__h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--size-headline, 1.75rem);
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+.method__aside {
+  color: var(--color-text-muted);
+  max-width: 40rem;
+}
+
+.method__text {
+  max-width: 44rem;
+}
+
+@media (min-width: 64rem) {
+  .method__split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 var(--gutter);
+  }
+
+  .method__split > :first-child {
+    grid-column: 1 / span 4;
+  }
+
+  .method__split > :last-child {
+    grid-column: 6 / -1;
+  }
+}
+
+/* --- The path of the data: numbered rows (the numbers are the list's own markers). --- */
+.steps {
+  margin: 0;
+  padding-left: 2.25rem;
+  list-style: decimal-leading-zero;
+}
+
+.step {
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--color-grid);
+}
+
+/* The grid sits inside the item, so the item stays a list item and keeps its marker. */
+.step__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.2rem 1.5rem;
+}
+
+.step::marker {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-mono-features);
+  font-size: var(--size-meta);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 64rem) {
+  .step__body {
+    grid-template-columns: 12rem minmax(0, 1fr) 16rem;
+    align-items: baseline;
+  }
+
+  .step__volume {
+    text-align: right;
+  }
+}
+
+.step__name {
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  margin: 0;
+}
+
+.step__what {
+  margin: 0;
+  font-family: var(--font-serif);
+  line-height: 1.5;
+}
+
+.step__volume {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* --- Method choices: a term and what it means for the numbers. --- */
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2.5rem;
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.choice {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-text);
+}
+
+.choice dt {
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.choice dd {
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* --- Validation: four checks, each with its number. --- */
+.checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2.5rem;
+}
+
+@media (min-width: 48rem) {
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.check {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-text);
+}
+
+.check p {
+  margin: 0 0 0.5rem;
+  line-height: 1.55;
+}
+
+.check__number {
+  font-weight: 700;
+}
+
+.check__value {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-mono-features);
+}
+
+.check__note summary {
+  cursor: pointer;
+}
+
+.readings {
+  padding-left: 1.1rem;
+  line-height: 1.55;
+}
+
+.readings li + li {
+  margin-top: 0.35rem;
+}
+
+/* --- Corrections: short cards, as in the draft. --- */
+.fixes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fix {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--color-text-muted);
+}
+
+.fix__title {
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  margin: 0.2rem 0 0.4rem;
+}
+
+.fix p:last-child {
+  margin: 0;
+  font-family: var(--font-serif);
+  line-height: 1.5;
+}

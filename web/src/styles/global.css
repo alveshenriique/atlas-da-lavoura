@@ -163,13 +163,13 @@ ol ::marker {
   font-size: var(--text-subtitle);
 }
 
-.source__name {
-  margin: 0 0 0.35rem;
-  font-size: var(--text-subtitle);
-}
-
+/* The citation is the source's heading: the name is in it, so it is not repeated. */
 .source__citation {
   margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .source__facts {
@@ -184,9 +184,8 @@ ol ::marker {
   display: contents;
 }
 
+/* Labels are text, not numbers: in the sans, like every label of the site. */
 .source__facts dt {
-  font-family: var(--font-mono);
-  font-feature-settings: var(--font-mono-features);
   color: var(--color-text-secondary);
 }
 
