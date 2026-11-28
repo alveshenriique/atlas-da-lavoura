@@ -2,7 +2,7 @@
 // The page Cloudflare serves, with status 404, for any address that is not a file of the
 // site (wrangler.jsonc: not_found_handling = "404-page"). Every link and asset is absolute,
 // because it answers at any path. Not indexed (lib/site-pages.ts).
-import MunicipalitySearch from "../components/MunicipalitySearch.astro";
+import SearchBand from "../components/SearchBand.astro";
 import Base from "../layouts/Base.astro";
 ---
 
@@ -24,7 +24,9 @@ import Base from "../layouts/Base.astro";
       </ul>
     </div>
   </div>
-  <MunicipalitySearch />
+  <SearchBand title="Procurar um município">
+    Para chegar à ficha de um município, digite o nome e escolha na lista.
+  </SearchBand>
 </Base>
 
 <style>

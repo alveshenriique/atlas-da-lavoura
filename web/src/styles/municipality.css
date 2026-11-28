@@ -9,7 +9,8 @@
   padding-block: 1.5rem 3rem;
 }
 
-/* --- Head: the name and its links on the left, the display number on the right. --- */
+/* --- Head: the name and its links on the left eight columns, the display number on the
+   right (9 to 12): the number answers the name. --- */
 .ficha__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -120,24 +121,24 @@
   margin: 0 0 0.75rem;
 }
 
+/* The table's title, then its "Baixar CSV" below it, on the left margin. */
 .ficha__caption-row {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.4rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--color-text);
 }
 
 .ficha__text,
 .ficha__why {
-  max-width: 44rem;
+  max-width: var(--text-width);
 }
 
 .ficha__note {
   margin: 0.6rem 0 0;
-  max-width: 48rem;
+  max-width: var(--text-width);
   color: var(--color-text-muted);
 }
 
@@ -500,7 +501,7 @@
 }
 
 .series__note {
-  max-width: 40rem;
+  max-width: var(--text-width);
   color: var(--color-text-secondary);
 }
 
@@ -640,7 +641,7 @@
 
 .drought__text,
 .drought__reading {
-  max-width: 46rem;
+  max-width: var(--text-width);
   margin: 0 0 0.6rem;
 }
 
@@ -654,7 +655,7 @@
    it stays on the bars of the figure, where 3:1 is enough. */
 /* The result of the whole set, to read the region against. */
 .drought__set {
-  max-width: 46rem;
+  max-width: var(--text-width);
   margin: 0 0 0.6rem;
   padding-left: 0.75rem;
   border-left: 2px solid var(--color-text-muted);
@@ -666,7 +667,7 @@
 }
 
 .drought__last {
-  max-width: 46rem;
+  max-width: var(--text-width);
   margin: 0.75rem 0 0;
   color: var(--color-text-secondary);
 }
@@ -676,7 +677,7 @@
 }
 
 .drought__corr {
-  max-width: 46rem;
+  max-width: var(--text-width);
   margin: 0 0 0.6rem;
   color: var(--color-text-secondary);
 }
@@ -687,18 +688,12 @@
   color: var(--color-text-secondary);
 }
 
-/* --- Where it is: the minimap and the region's municipalities. --- */
+/* --- Where it is: the minimap on the left margin at its own small size (a locator, not a
+   figure to read at full width), then the text and the region's municipalities below it. --- */
 .ficha__where-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem var(--gutter);
-}
-
-@media (min-width: 48rem) {
-  .ficha__where-row {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-    align-items: start;
-  }
+  gap: 1rem;
 }
 
 .minimap {
@@ -734,7 +729,7 @@
 
 .ficha__where-text p {
   margin: 0 0 0.6rem;
-  max-width: 40rem;
+  max-width: var(--text-width);
 }
 
 .ficha__neighbours {

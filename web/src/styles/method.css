@@ -1,35 +1,16 @@
 /* Método (pages/metodo.astro), after the approved editorial draft (page 9) with the combined
-   direction: a serif title and deck, the links to check the work beside them, the path of the
-   data as numbered rows, and the corrections as a list of short cards. Colours, fonts and sizes
-   come from tokens.css. */
+   direction, laid out by the site's grammar (global.css): every section title on the left
+   margin; the deck, the links to check the work, the choices, the checks, the reading and the
+   corrections in the text columns (1 to 7, --text-width); the path of the data, a table of
+   six rows, in all twelve. Colours, fonts and sizes come from tokens.css. */
 
 .method {
   padding-block: 1.5rem 3rem;
 }
 
+/* No rule below the head: the first section opens with its own. */
 .method__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem var(--gutter);
-  padding-bottom: 1.75rem;
-  border-bottom: 1px solid var(--color-grid);
-}
-
-@media (min-width: 64rem) {
-  .method__head {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: end;
-  }
-
-  .method__intro {
-    grid-column: 1 / span 8;
-  }
-
-  .method__links {
-    grid-column: 9 / -1;
-    padding-left: 1.25rem;
-    border-left: 1px solid var(--color-grid);
-  }
+  padding-bottom: 0.5rem;
 }
 
 .method__title {
@@ -46,18 +27,24 @@
   font-size: var(--size-deck);
   line-height: 1.5;
   color: var(--color-text-secondary);
-  max-width: 44rem;
+  max-width: var(--text-width);
   margin: 0;
+}
+
+/* The links to check the work: below the deck, on the left margin, in one wrapping row. */
+.method__links-label {
+  margin: 1.5rem 0 0.3rem;
+  color: var(--color-text-muted);
 }
 
 .method__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  max-width: var(--text-width);
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.method__links li + li {
-  margin-top: 0.4rem;
 }
 
 .method__links a {
@@ -82,27 +69,14 @@
 
 .method__aside {
   color: var(--color-text-muted);
-  max-width: 40rem;
+  max-width: var(--text-width);
 }
 
-.method__text {
-  max-width: 44rem;
-}
-
-@media (min-width: 64rem) {
-  .method__split {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0 var(--gutter);
-  }
-
-  .method__split > :first-child {
-    grid-column: 1 / span 4;
-  }
-
-  .method__split > :last-child {
-    grid-column: 6 / -1;
-  }
+.method__text,
+.choices,
+.checks,
+.fixes {
+  max-width: var(--text-width);
 }
 
 /* --- The path of the data: numbered rows (the numbers are the list's own markers). --- */
@@ -159,18 +133,11 @@
   color: var(--color-text-muted);
 }
 
-/* --- Method choices: a term and what it means for the numbers. --- */
+/* --- Method choices: a term and what it means for the numbers, one after the other. --- */
 .choices {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem 2.5rem;
+  gap: 1rem;
   margin: 0;
-}
-
-@media (min-width: 48rem) {
-  .choices {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .choice {
@@ -188,17 +155,10 @@
   line-height: 1.55;
 }
 
-/* --- Validation: four checks, each with its number. --- */
+/* --- Validation: four checks, each with its number, one after the other. --- */
 .checks {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem 2.5rem;
-}
-
-@media (min-width: 48rem) {
-  .checks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: 1.25rem;
 }
 
 .check {
@@ -233,10 +193,10 @@
   margin-top: 0.35rem;
 }
 
-/* --- Corrections: short cards, as in the draft. --- */
+/* --- Corrections: short entries, as in the draft. --- */
 .fixes {
   list-style: none;
-  margin: 0;
+  margin: 1rem 0 0;
   padding: 0;
 }
 

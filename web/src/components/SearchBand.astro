@@ -1,0 +1,26 @@
+---
+// The municipality search in a band of its own (full width, its own background), the same on
+// every page that offers it: the home page, the Municípios page and the 404. Title and text on
+// the left margin, the field below them, in the text columns (styles/search.css).
+import "../styles/search.css";
+
+import { bindShortWords } from "../lib/typography";
+import MunicipalitySearch from "./MunicipalitySearch.astro";
+
+interface Props {
+  title: string;
+  id?: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<section id={id} class="band search-band" aria-labelledby="busca-titulo">
+  <div class="container search-band__row">
+    <div class="search-band__intro">
+      <h2 id="busca-titulo">{bindShortWords(title)}</h2>
+      <p class="small"><slot /></p>
+    </div>
+    <MunicipalitySearch />
+  </div>
+</section>

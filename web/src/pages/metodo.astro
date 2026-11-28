@@ -1,6 +1,7 @@
 ---
 // Método: for whoever wants to understand and check the work. After the approved editorial
-// draft (page 9) with the combined direction: the path of the data in steps, the method
+// draft (page 9) with the combined direction, laid out by the site's grammar (every title on
+// the left margin, text in columns 1 to 7, the path of the data as a table in all twelve): the path of the data in steps, the method
 // choices that change the numbers, the validation (including the one choice the conclusions
 // depend on), the statistical reading by region, the record of corrections and the full
 // sources, with links to the data, the code and the dbt documentation. Every number cites the
@@ -75,15 +76,14 @@ const set = {
 >
   <div class="container method">
     <header class="method__head">
-      <div class="method__intro">
-        <p class="kicker">Método</p>
-        <h1 class="method__title">{bindShortWords("Como cada número deste site foi produzido")}</h1>
-        <p class="method__deck">
-          Todo o caminho, das fontes públicas ao gráfico, é código aberto, testado a cada mudança e
-          pode ser refeito por qualquer pessoa. Dados publicados em <Num n={published} />.
-        </p>
-      </div>
-      <ul class="method__links small" aria-label="Para conferir">
+      <p class="kicker">Método</p>
+      <h1 class="method__title">{bindShortWords("Como cada número deste site foi produzido")}</h1>
+      <p class="method__deck">
+        Todo o caminho, das fontes públicas ao gráfico, é código aberto, testado a cada mudança e
+        pode ser refeito por qualquer pessoa. Dados publicados em <Num n={published} />.
+      </p>
+      <p id="para-conferir" class="method__links-label meta">Para conferir</p>
+      <ul class="method__links small" aria-labelledby="para-conferir">
         <li><a href={repository}>Código-fonte no GitHub</a></li>
         <li><a href={DBT_DOCS_URL}>Dicionário de dados e linhagem (dbt)</a></li>
         <li><a href={release.asset_url}>Pacote de dados desta versão</a></li>
@@ -291,7 +291,7 @@ const set = {
       </div>
     </section>
 
-    <section class="method__section method__split" aria-labelledby="leitura">
+    <section class="method__section" aria-labelledby="leitura">
       <h2 id="leitura" class="method__h2">O conjunto e cada região</h2>
       <div class="method__text">
         <p>
@@ -324,16 +324,14 @@ const set = {
       </div>
     </section>
 
-    <section class="method__section method__split" aria-labelledby="correcoes">
-      <div>
-        <h2 id="correcoes" class="method__h2">Registro de correções</h2>
-        <p class="small method__aside">
-          Antes de publicar, o projeto foi auditado contra fontes externas. O que estava errado está
-          registrado aqui, com o que foi feito; o relatório completo está no <a href={doc("VALIDACAO.md")}
-            >repositório</a
-          >.
-        </p>
-      </div>
+    <section class="method__section" aria-labelledby="correcoes">
+      <h2 id="correcoes" class="method__h2">Registro de correções</h2>
+      <p class="method__text">
+        Antes de publicar, o projeto foi auditado contra fontes externas. O que estava errado está
+        registrado aqui, com o que foi feito; o relatório completo está no <a href={doc("VALIDACAO.md")}
+          >repositório</a
+        >.
+      </p>
       <ul class="fixes">
         <li class="fix">
           <p class="kicker">Correção · Café</p>

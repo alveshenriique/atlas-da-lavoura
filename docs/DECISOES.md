@@ -17,6 +17,7 @@ Este documento registra as decisões técnicas do pipeline do Atlas da Lavoura, 
 - [BigQuery em produção: sandbox e arquitetura enxuta](#bigquery-em-produção-sandbox-e-arquitetura-enxuta)
 - [Operação do BigQuery: recarga e consumo de cota](#operação-do-bigquery-recarga-e-consumo-de-cota)
 - [Camada de servir dados: arquivos estáticos para o site](#camada-de-servir-dados-arquivos-estáticos-para-o-site)
+- [Gramática de layout](#gramática-de-layout-fase-12)
 
 ## Stack do MVP
 
@@ -1252,7 +1253,7 @@ Pedido do usuário (2026-11-20): o gráfico de pontos das safras estaduais, até
 
 **Duas faixas no mesmo eixo.** A de cima tem as 88 safras com seca na janela crítica, e a de baixo todas as 537, com e sem seca. Cada faixa traz escrito o número do achado que a descreve: 73% junto das safras com seca, 43% junto de todas. A faixa de baixo inclui as safras com seca porque o 43% do achado é sobre todas as safras, e não sobre as sem seca. Separar as sem seca mostraria uma fração que o pacote não publica. As safras com seca ficam na cor da seca nas duas faixas. Os números das faixas ficam na cor do texto, maiores e em negrito: em marrom, o 73% dava 4,24:1 no tema escuro, abaixo dos 4,5:1 do texto (o axe acusou), o mesmo caso da faixa do risco de seca na ficha do município.
 
-**Pontos sem sobreposição.** Os pontos são posicionados no build (beeswarm guloso: cada ponto, em ordem de anomalia, vai para a linha livre mais perto do meio), com raio de 3 unidades num quadro de 1.000 e leve transparência. A largura vai até 56 rem: na largura inteira, a faixa de todas as safras ficava baixa e larga demais. Não há JavaScript.
+**Pontos sem sobreposição.** Os pontos são posicionados no build (beeswarm guloso: cada ponto, em ordem de anomalia, vai para a linha livre mais perto do meio), com raio de 3,2 unidades num quadro de 1.200 (cerca de um pixel por unidade na largura da figura) e leve transparência. O gráfico ocupa a largura inteira da figura, como o do Rio Grande do Sul acima dele (gramática de layout, abaixo); a primeira versão parava em 56 rem, a cerca de dois terços da largura, e destoava. Não há JavaScript.
 
 **Números.** O eixo é a anomalia do rendimento em relação à tendência, com a linha do zero rotulada "tendência" e as pontas "abaixo da tendência" e "acima da tendência". Os rótulos do eixo citam a coluna `climate_yield_by_state/yield_anomaly` (operação `within`). O 73%, o 43%, o 88 e o 537 citam o `headline` do `analysis.json`. O build recusa o gráfico se as safras desenhadas não forem exatamente as do `headline` (contagens e frações abaixo da tendência).
 
@@ -1262,7 +1263,7 @@ O 73% continua na primeira tela no computador, ao lado do título: o gráfico no
 
 ## Produto web: página Método (fase 12)
 
-A página segue o rascunho editorial do Método (página 9 do PDF), com os ajustes da direção combinada: título e abertura em serifa, os links para conferir o trabalho ao lado (código, dbt docs, pacote de dados desta versão, relatório de validação e metodologia), e as seções:
+A página segue o rascunho editorial do Método (página 9 do PDF), com os ajustes da direção combinada e a gramática de layout (abaixo): título e abertura em serifa, os links para conferir o trabalho logo abaixo da abertura, na margem esquerda (código, dbt docs, pacote de dados desta versão, relatório de validação e metodologia), e as seções:
 - **O caminho do dado:** seis etapas numeradas, das fontes ao site, cada uma com o seu volume.
 - **As escolhas que mudam os números:** rendimento como soma da produção ÷ soma da área, valor real só a partir de 1995, quebra do café em 2002, arábica e canéfora só desde 2012, janela crítica, normal climatológica, tendência, classes de seca e de calor e a região no lugar do município.
 - **A validação:** IBGE (células comparadas, com a definição ao lado), Conab, testes do dbt e sensibilidade.
@@ -1277,3 +1278,36 @@ A página segue o rascunho editorial do Método (página 9 do PDF), com os ajust
 **Etapas numeradas.** Os números das etapas são os marcadores da própria lista (`<ol data-structural="list">`, números estruturais). A grade de cada etapa fica num elemento interno: com a grade no `<li>`, ele deixava de ser item de lista e o marcador sumia.
 
 **Lançamento.** O Método perdeu o aviso de "em construção" e o `noindex` e entrou no sitemap. Todas as páginas do site estão no ar.
+
+## Gramática de layout (fase 12)
+
+Pedido do usuário na revisão do Método (2026-11-28): as páginas não seguiam uma regra única, e cada seção resolvia o alinhamento do seu jeito. No Método, duas seções tinham o título em cima e o conteúdo na largura toda, e outras duas o título à esquerda e o texto à direita; os links do topo ficavam sozinhos numa coluna à direita. Na Análise, o gráfico das 537 safras parava em dois terços da largura, embaixo de um gráfico que ocupa tudo. A gramática abaixo vale para todas as páginas, na grade de 12 colunas do `.container` (1.240 px):
+
+1. **Uma margem esquerda só.** Todo título de seção começa na coluna 1. Nunca título à esquerda com conteúdo à direita.
+2. **Texto corrido nas colunas 1 a 7.**
+3. **Figuras e tabelas nas colunas 1 a 12.**
+4. **A coluna da direita só para a resposta ao que está à esquerda:** o número de destaque da Análise, o painel do Explorar, o número de destaque da ficha do município e as ações da faixa da página inicial. Nenhum título de seção nem lista de links na coluna da direita.
+5. **Faixas com fundo ocupam a largura toda** e seguem as mesmas regras por dentro.
+
+**Como está no código.** A largura do texto é um token só, `--text-width` em `global.css`: abaixo de 64 rem, a medida de leitura (38 rem), porque sete colunas de uma tela estreita dariam linhas curtas demais; a partir de 64 rem, exatamente as colunas 1 a 7, calculadas da largura do contêiner (`7 × min(100vw, 1.240 px)/12 − 19 × gutter/12`). Assim o texto acaba no mesmo lugar em qualquer página, esteja ele numa grade ou não, e as larguras soltas (40, 44, 46 e 48 rem) saíram. Onde a página tem barra de rolagem clássica e é mais estreita que 1.240 px, o `100vw` conta a barra, e o texto passa até 10 px da coluna 7, dentro do espaço entre colunas, nunca na coluna 8. A alternativa sem esse erro, uma consulta de contêiner no `.container`, foi descartada: o `container-type` torna o contêiner bloco de contenção dos elementos fixos e absolutos (dicas, listas da busca) e mudaria o comportamento deles. Títulos ao lado de uma resposta (a abertura da Análise, o nome na ficha) vão até a coluna 8, porque a regra 1 só pede que comecem na coluna 1, e o título da Análise precisa caber em duas linhas; o parágrafo abaixo deles fica nas colunas 1 a 7. A grade abaixo de 64 rem continua uma coluna só.
+
+**O que mudou em cada página.**
+- **Todas:** o rodapé tinha os links (Método, dbt, GitHub) numa coluna à direita; eles foram para baixo das notas, na margem esquerda. Os cabeçalhos das figuras tinham a legenda à direita do título, e os rodapés das figuras os links "Dados · Método · Link" à direita da fonte: legenda e links passaram para baixo do título e da fonte. A busca de municípios virou um componente só (`SearchBand.astro`, com o estilo em `search.css`), com o título e o texto na margem e o campo embaixo, nas colunas 1 a 7; antes, o título ficava à esquerda e o campo à direita.
+- **Análise:** o parágrafo de abertura acompanha as colunas 1 a 7; o gráfico das 537 safras ocupa a largura toda da figura.
+- **Explorar:** a seção "Mais terra ou mais produtividade?" tinha o título e o texto nas colunas 1 a 4 e a Figura 2 nas colunas 5 a 12; agora o título fica na coluna 1, o texto nas colunas 1 a 7 e a figura nas colunas 1 a 12.
+- **Ficha do município:** o "Baixar CSV" da Tabela 1 foi para baixo do título; as notas e os textos do risco de seca, que iam até a coluna 8, acabam na 7; em "Onde fica", o minimapa ficava à esquerda e o texto e a lista de municípios à direita: agora o minimapa vem primeiro, na margem, e o texto e a lista embaixo.
+- **Municípios e páginas por UF:** o texto de abertura acaba na coluna 7; a busca segue a faixa nova.
+- **Método:** os links do topo foram da coluna da direita para baixo do parágrafo de abertura, numa linha na margem esquerda; "O conjunto e cada região" e "Registro de correções" deixaram de ter o título à esquerda e o texto à direita; as escolhas e a validação deixaram de ser duas colunas de texto e ficaram nas colunas 1 a 7, como o resto do texto; o filete abaixo da abertura saiu (somava-se ao da primeira seção).
+- **404:** a busca aparecia fora do contêiner e sem estilo (o estilo dela estava no CSS da Análise, que o 404 não carrega); agora ela vem na mesma faixa das outras páginas.
+
+**Exceções mantidas.**
+- **O mapa do Explorar nas colunas 1 a 8.** O painel ao lado responde ao mapa (regra 4), e o mapa usa todo o lado esquerdo. Os testes de posição do mapa (largura da coluna, três quartos visíveis na primeira tela) continuam valendo.
+- **O caminho do dado, no Método, nas colunas 1 a 12.** São seis linhas com três colunas (etapa, o que faz, volume): é uma tabela, não texto corrido.
+- **Os números de apoio da Análise** (−9% contra +3%, 197 de 217, 19.237) ficam lado a lado nas colunas 1 a 12: são três números para comparar, lidos como uma linha de tabela, cada um com uma frase curta.
+- **As listas de municípios e de UFs** (Municípios, páginas por UF, "Onde fica") ocupam a largura toda em colunas: são índices de links, não texto corrido, e a regra 4 só proíbe listas de links na coluna da direita.
+- **O minimapa da ficha** fica no tamanho próprio (18 rem), começando na coluna 1: é um localizador, não uma figura para ler na largura toda.
+- **As barras de ferramentas das figuras** (abas Gráfico/Tabela à esquerda e o filtro de cultura à direita, no Explorar e na ficha) são controles, não título com conteúdo; ficam como foram aprovadas na segunda rodada do Explorar.
+- **Os rótulos no fim das linhas** da Figura 1 da ficha (Brasil, região, UF e município) ficam à direita do gráfico, dentro da figura: são rotulagem direta das linhas.
+- **O cabeçalho do site** (nome à esquerda, menu à direita, faixa superior com as fontes à direita) é navegação, igual em todas as páginas, e não conteúdo da página.
+
+**Teste.** Pela estratégia de testes, a gramática é escolha de design e fica garantida por revisão visual, com prints. Os testes de posição com propósito de produto continuam: o 73% na primeira tela no computador, o mapa do Explorar e os números ao lado dos títulos. A auditoria desta rodada mediu, a 1.440 px, a coluna de início e de fim de cada bloco de cada página.

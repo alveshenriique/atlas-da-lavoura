@@ -16,8 +16,10 @@ import { sourced, tick } from "../../lib/sourced";
 import type { AnalysisJson } from "../../types/data/analysis";
 import Num from "../Num.astro";
 
-const W = 1000;
-const R = 3;
+// In units of about one pixel at the full width of the figure (the container's inner width is
+// 1,192 px at most), so the dots keep their size on a computer and the swarm stays low.
+const W = 1200;
+const R = 3.2;
 const PAD = 6;
 
 const model = analysisModel();
