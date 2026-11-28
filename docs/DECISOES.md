@@ -974,11 +974,21 @@ o que o build gera (`robotsTxt()` em `web/src/lib/site-pages.ts`), o que pega um
 acrescentado no caminho, como o `robots.txt` gerenciado da Cloudflare. Por fim, um navegador
 abre a Análise e o Explorar e exige zero violações e zero erros.
 
-**HSTS.** Começa com um dia (`max-age=86400; includeSubDomains`) e sobe para um ano depois
-de uma semana de verificações verdes. O `includeSubDomains` exige HTTPS em todo subdomínio, o
-que vale para o www (redirecionado pela Cloudflare) e para o dbt docs (GitHub Pages com HTTPS
-obrigatório). O preload fica para uma decisão separada, porque sair da lista dos navegadores
-leva meses.
+**HSTS.** Começou com um dia (`max-age=86400; includeSubDomains`), para que um erro de HTTPS
+no começo não prendesse os visitantes por muito tempo, e subiria para um ano depois de uma semana
+de verificações verdes. O `includeSubDomains` exige HTTPS em todo subdomínio, o que vale para o
+www (redirecionado pela Cloudflare) e para o dbt docs (GitHub Pages com HTTPS obrigatório). O
+preload fica para uma decisão separada, porque sair da lista dos navegadores leva meses.
+
+O site está no ar desde 2026-11-18, sem problema de HTTPS, e as verificações depois de cada
+deploy passaram. Em 2026-11-28, o HSTS subiu para um ano (`max-age=31536000;
+includeSubDomains`, sem preload). Antes da troca, foi conferido que os subdomínios que o
+`includeSubDomains` alcança respondem em HTTPS: o docs.atlasdalavoura.com.br responde 200 em
+HTTPS, com certificado válido por mais 79 dias e renovado pelo GitHub, e o seu HTTP redireciona
+(301) para HTTPS; o www tem certificado válido e redireciona para o domínio principal. A
+verificação do site no ar passou a exigir o valor exato (`HSTS_VALUE` em
+`scripts/make-headers.mjs`), nas páginas e nos arquivos, o que também recusa um preload
+acrescentado por engano.
 
 **Domínio, DNS e DNSSEC.** O domínio atlasdalavoura.com.br continua registrado no
 registro.br, mas o DNS passou para a Cloudflare (2026-11-17): o domínio próprio de um Worker

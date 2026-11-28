@@ -4,7 +4,7 @@
 // `wrangler dev` (playwright.config.ts), the same static-assets engine as production.
 import AxeBuilder from "@axe-core/playwright";
 
-import { DOCUMENT_HEADERS } from "../scripts/make-headers.mjs";
+import { DOCUMENT_HEADERS, HSTS_VALUE } from "../scripts/make-headers.mjs";
 import { SITE_PAGES, SITEMAP_PATHS } from "../src/lib/site-pages";
 import { expect, type Page, test } from "./test";
 
@@ -43,7 +43,7 @@ test.describe("response headers", () => {
       expect(csp.get("frame-ancestors")).toBe("frame-ancestors 'none'");
       expect(csp.get("object-src")).toBe("object-src 'none'");
       expect(csp.get("base-uri")).toBe("base-uri 'none'");
-      expect(h["strict-transport-security"]).toMatch(/^max-age=\d+; includeSubDomains$/);
+      expect(h["strict-transport-security"]).toBe(HSTS_VALUE);
       expect(h["x-content-type-options"]).toBe("nosniff");
       expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
       expect(h["permissions-policy"]).toContain("camera=()");
@@ -71,7 +71,7 @@ test.describe("response headers", () => {
     for (const path of [...files, font, "/favicon.ico", "/apple-touch-icon.png", "/og/atlas-da-lavoura.png"]) {
       const h = (await request.get(path)).headers();
       expect(h["x-content-type-options"], path).toBe("nosniff");
-      expect(h["strict-transport-security"], path).toMatch(/^max-age=\d+; includeSubDomains$/);
+      expect(h["strict-transport-security"], path).toBe(HSTS_VALUE);
       for (const name of DOCUMENT_HEADERS) expect(h[name.toLowerCase()], `${path} ${name}`).toBeUndefined();
     }
     const svg = (await request.get("/favicon.svg")).headers();

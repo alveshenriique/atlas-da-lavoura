@@ -16,10 +16,12 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** HSTS starts at one day; raised to a year after a week of green production checks. */
-export const HSTS_MAX_AGE = 86_400;
-export const LIMITS = { rules: 100, lineLength: 2_000 };
 const YEAR = 31_536_000;
+/** HSTS for a year (it started at one day, raised after a week of green production checks),
+ *  with includeSubDomains (www and the dbt docs answer over HTTPS) and without preload. */
+export const HSTS_MAX_AGE = YEAR;
+export const HSTS_VALUE = `max-age=${HSTS_MAX_AGE}; includeSubDomains`;
+export const LIMITS = { rules: 100, lineLength: 2_000 };
 
 // Script types the browser executes; any other type (application/json, ...) is a data block.
 const EXECUTABLE = new Set(["", "module", "text/javascript", "application/javascript"]);
@@ -128,7 +130,7 @@ export function renderHeaders({ csp }) {
   const rules = [
     rule("/*", [
       `Content-Security-Policy: ${csp}`,
-      `Strict-Transport-Security: max-age=${HSTS_MAX_AGE}; includeSubDomains`,
+      `Strict-Transport-Security: ${HSTS_VALUE}`,
       "X-Content-Type-Options: nosniff",
       "Referrer-Policy: strict-origin-when-cross-origin",
       `Permissions-Policy: ${PERMISSIONS_POLICY}`,
