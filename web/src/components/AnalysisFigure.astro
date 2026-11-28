@@ -13,6 +13,7 @@ import { format } from "../lib/format";
 import { sourced, tick } from "../lib/sourced";
 import { bindShortWords } from "../lib/typography";
 import AnomalyBars, { type TickLabel } from "./charts/AnomalyBars";
+import StateYearsSwarm from "./charts/StateYearsSwarm.astro";
 import Num from "./Num.astro";
 import StatePanel from "./StatePanel.astro";
 import Structural from "./Structural.astro";
@@ -120,6 +121,8 @@ const panelProps = { years, extent: model.extent, deficitLabel: model.deficitLab
       annotate={worstYears(model.focus, WORST_LABELLED)}
     />
   </div>
+
+  <StateYearsSwarm />
 
   <section class="figure__panels" aria-labelledby="figura-1-ufs">
     <h3 id="figura-1-ufs" class="figure__subtitle">

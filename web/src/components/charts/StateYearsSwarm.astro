@@ -1,0 +1,135 @@
+---
+// Every state harvest of the finding, after the Rio Grande do Sul: proof that the pattern holds
+// for the whole set, not only for the state where it is strongest. Two lanes on one axis (the
+// yield anomaly, the trend at zero): the harvests with drought in the critical window, and all
+// harvests, with or without drought. Each lane carries its own number of the finding, the 73%
+// beside the drought harvests and the 43% beside all of them, so each number sits by the group
+// it describes. Dots are small and translucent, placed at build time so none overlaps (a
+// beeswarm); the drought harvests are in the dry colour in both lanes. The figure's numbers
+// cite analysis.json (headline and the axis column); the build checks that the dots are exactly
+// the harvests the headline counts.
+import { scaleLinear } from "d3-scale";
+
+import { type AnomalyBar, analysisModel } from "../../lib/analysis";
+import { loadDataFile } from "../../lib/data";
+import { sourced, tick } from "../../lib/sourced";
+import type { AnalysisJson } from "../../types/data/analysis";
+import Num from "../Num.astro";
+
+const W = 1000;
+const R = 3;
+const PAD = 6;
+
+const model = analysisModel();
+const { headline } = loadDataFile<AnalysisJson>("analysis.json");
+if (!headline) throw new Error("analysis.json has no headline");
+const all: AnomalyBar[] = model.panels.flatMap((panel) => panel.bars);
+const drought = all.filter((bar) => bar.deficit);
+if (all.length !== headline.state_years || drought.length !== headline.water_deficit_state_years) {
+  throw new Error(
+    `the swarm has ${all.length} harvests (${drought.length} with drought), the headline ${headline.state_years} (${headline.water_deficit_state_years})`,
+  );
+}
+const share = (bars: AnomalyBar[]) => bars.filter((bar) => bar.anomaly < 0).length / bars.length;
+if (
+  Math.abs(share(drought) - (headline.below_trend_share_water_deficit_years ?? NaN)) > 5e-4 ||
+  Math.abs(share(all) - (headline.below_trend_share_all_years ?? NaN)) > 5e-4
+) {
+  throw new Error("the shares below the trend of the swarm are not the headline's");
+}
+
+const x = scaleLinear().domain(model.extent).range([PAD + R, W - PAD - R]).nice();
+
+/** Beeswarm: each dot, in order of x, goes to the free row nearest the middle. */
+function swarm(bars: AnomalyBar[]) {
+  const placed: { cx: number; dy: number; deficit: boolean; below: boolean }[] = [];
+  const sorted = [...bars].sort((a, b) => a.anomaly - b.anomaly);
+  for (const bar of sorted) {
+    const cx = x(bar.anomaly);
+    const near = placed.filter((p) => Math.abs(p.cx - cx) < 2 * R);
+    let dy = 0;
+    for (let k = 0; ; k++) {
+      dy = (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * (R * 0.9);
+      if (near.every((p) => Math.hypot(p.cx - cx, p.dy - dy) >= 2 * R + 0.4)) break;
+    }
+    placed.push({ cx, dy, deficit: bar.deficit, below: bar.anomaly < 0 });
+  }
+  const half = Math.max(...placed.map((p) => Math.abs(p.dy))) + R + PAD;
+  return {
+    height: Math.ceil(2 * half),
+    dots: placed.map((p) => ({ cx: Math.round(p.cx * 10) / 10, cy: Math.round((half + p.dy) * 10) / 10, deficit: p.deficit, below: p.below })),
+  };
+}
+
+const lanes = [
+  {
+    key: "drought",
+    ...swarm(drought),
+    share: sourced("analysis.json", "/headline/below_trend_share_water_deficit_years", "pct"),
+    count: sourced("analysis.json", "/headline/water_deficit_state_years", "int"),
+  },
+  {
+    key: "all",
+    ...swarm(all),
+    share: sourced("analysis.json", "/headline/below_trend_share_all_years", "pct"),
+    count: sourced("analysis.json", "/headline/state_years", "int"),
+  },
+];
+// Rounded like the dots, so a harvest a hair from the trend never lands on the wrong side.
+const zero = Math.round(x(0) * 10) / 10;
+const pct = (v: number) => `${((v / W) * 100).toFixed(3)}%`;
+const ticks = x
+  .ticks(6)
+  .filter((v) => v >= model.extent[0] && v <= model.extent[1])
+  .map((v) => {
+    const t = tick("analysis.json", "/climate_yield_by_state/yield_anomaly", "spct", "within", v);
+    return { at: v, text: t.text, src: t.src, carried: t.carried };
+  });
+---
+
+<section class="swarm" aria-labelledby="figura-1-todas">
+  <h3 id="figura-1-todas" class="figure__subtitle">Todas as safras estaduais, com e sem seca</h3>
+  <p class="figure__reading small">
+    Cada ponto é a soja de uma UF numa safra, em relação à tendência; à esquerda da linha, rendeu
+    menos que ela.
+  </p>
+  <div class="swarm__lanes">
+    {
+      lanes.map((lane) => (
+        <div class={`swarm__lane swarm__lane--${lane.key}`}>
+          <p class="swarm__label small">
+            {lane.key === "drought" ? (
+              <>
+                <Num n={lane.share} class="swarm__share" /> das <Num n={lane.count} /> safras com {model.deficitLabel}{" "}
+                ficaram abaixo da tendência
+              </>
+            ) : (
+              <>
+                <Num n={lane.share} class="swarm__share" /> de todas as <Num n={lane.count} /> safras, com ou sem seca, ficaram
+                abaixo da tendência
+              </>
+            )}
+          </p>
+          <svg class="swarm__plot" viewBox={`0 0 ${W} ${lane.height}`} aria-hidden="true">
+            <line class="swarm__zero" x1={zero} x2={zero} y1="0" y2={lane.height} />
+            {lane.dots.map((dot) => (
+              <circle class={dot.deficit ? "swarm__dot swarm__dot--deficit" : "swarm__dot"} cx={dot.cx} cy={dot.cy} r={R} data-below={dot.below ? "" : undefined} />
+            ))}
+          </svg>
+        </div>
+      ))
+    }
+  </div>
+  <div class="swarm__axis meta" aria-hidden="true">
+    {
+      ticks.map((t) => (
+        <span style={`left:${pct(x(t.at))}`} data-src={t.src} data-value={t.carried}>
+          {t.text}
+        </span>
+      ))
+    }
+  </div>
+  <p class="swarm__trend small" style={`--zero:${pct(zero)}`}>
+    <span>abaixo da tendência</span><span class="swarm__trend-mark">tendência</span><span>acima da tendência</span>
+  </p>
+</section>

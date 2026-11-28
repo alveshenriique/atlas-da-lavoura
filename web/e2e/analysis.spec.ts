@@ -488,6 +488,68 @@ test.describe("editorial review", () => {
     await expect(more.locator(".panel").first()).toBeHidden();
   });
 
+  test("every state harvest after the Rio Grande do Sul: each share beside its group, dots on the right side of the trend, none overlapping", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const base = await page.evaluate(() => document.documentElement.dataset.dataBase ?? "");
+    const { headline } = (await (await request.get(`${base}analysis.json`)).json()) as {
+      headline: {
+        state_years: number;
+        water_deficit_state_years: number;
+        below_trend_share_all_years: number;
+        below_trend_share_water_deficit_years: number;
+      };
+    };
+    // Right after the focus-state chart, before the 16 state panels.
+    const order = await page.evaluate(() => {
+      const top = (s: string) => document.querySelector(s)?.getBoundingClientRect().top ?? NaN;
+      return [top(".figure__focus"), top(".swarm"), top(".figure__panels")];
+    });
+    expect(order[1]).toBeGreaterThan(order[0]!);
+    expect(order[2]).toBeGreaterThan(order[1]!);
+    const lanes = [
+      { key: "drought", count: headline.water_deficit_state_years, share: headline.below_trend_share_water_deficit_years },
+      { key: "all", count: headline.state_years, share: headline.below_trend_share_all_years },
+    ];
+    for (const lane of lanes) {
+      const el = page.locator(`.swarm__lane--${lane.key}`);
+      // The share of the finding is written inside the lane it describes, with its count.
+      await expect(el.locator(".swarm__label .swarm__share")).toHaveAttribute("value", String(lane.share));
+      await expect(el.locator(".swarm__label")).toContainText(lane.count.toLocaleString("pt-BR"));
+      const dots = await el.locator("svg.swarm__plot").evaluate((svg) => {
+        const zero = Number(svg.querySelector(".swarm__zero")?.getAttribute("x1"));
+        const r = Number(svg.querySelector("circle")?.getAttribute("r"));
+        const all = [...svg.querySelectorAll("circle")].map((c) => ({
+          x: Number(c.getAttribute("cx")),
+          y: Number(c.getAttribute("cy")),
+          deficit: c.classList.contains("swarm__dot--deficit"),
+          below: c.hasAttribute("data-below"),
+        }));
+        let overlaps = 0;
+        for (let i = 0; i < all.length; i++)
+          for (let j = i + 1; j < all.length; j++)
+            if (Math.hypot(all[i]!.x - all[j]!.x, all[i]!.y - all[j]!.y) < 2 * r - 0.2) overlaps++;
+        return {
+          n: all.length,
+          deficit: all.filter((d) => d.deficit).length,
+          below: all.filter((d) => d.below).length,
+          // A harvest below the trend never sits right of the line, nor one above it left.
+          wrongSide: all.filter((d) => (d.below ? d.x > zero : d.x < zero)).length,
+          overlaps,
+        };
+      });
+      expect(dots.n).toBe(lane.count);
+      expect(dots.deficit).toBe(lane.key === "drought" ? lane.count : headline.water_deficit_state_years);
+      // The harvests below the trend are the share the label prints, each on its side of the line.
+      expect(dots.below / dots.n).toBeCloseTo(lane.share, 3);
+      expect(dots.wrongSide).toBe(0);
+      expect(dots.overlaps).toBe(0);
+    }
+    await expect(page.locator(".swarm__trend-mark")).toHaveText("tendência");
+  });
+
   test("the comparison-cell definition opens on demand", async ({ page }) => {
     await page.goto("/");
     const note = page.locator("details.stat__note");

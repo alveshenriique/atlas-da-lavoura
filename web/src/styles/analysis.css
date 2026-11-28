@@ -706,3 +706,90 @@
   margin: 0.5rem 0 0;
   color: var(--color-text-muted);
 }
+
+/* --- All the state harvests of the finding (components/charts/StateYearsSwarm.astro): two
+   lanes on one axis, the trend at zero, small translucent dots that never overlap. --- */
+.swarm {
+  max-width: 56rem;
+  margin-top: 2rem;
+}
+
+.swarm__lanes {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.swarm__label {
+  margin: 0 0 0.25rem;
+  color: var(--color-text-secondary);
+}
+
+.swarm__label .swarm__share {
+  font-size: var(--size-deck);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+
+.swarm__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.swarm__zero {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.swarm__dot {
+  fill: var(--color-neutral);
+  fill-opacity: 0.7;
+}
+
+.swarm__dot--deficit {
+  fill: var(--color-dry);
+  fill-opacity: 0.85;
+}
+
+.swarm__axis {
+  position: relative;
+  height: 1.6rem;
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--color-grid);
+  color: var(--color-text-muted);
+}
+
+.swarm__axis span {
+  position: absolute;
+  top: 0.3rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.swarm__trend {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0.2rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.swarm__trend-mark {
+  position: absolute;
+  left: var(--zero);
+  transform: translateX(-50%);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 47.99rem) {
+  .swarm__trend {
+    padding-top: 1.3rem;
+  }
+
+  .swarm__trend-mark {
+    top: 0;
+  }
+}

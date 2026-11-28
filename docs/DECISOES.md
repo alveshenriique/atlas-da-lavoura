@@ -1245,3 +1245,17 @@ A correção é um script inline no `<head>`, antes da primeira pintura, que põ
 Depois dessa correção, o Lighthouse no celular ainda mediu 0,042 na mesma ficha. Era a Tabela 1: o botão "Baixar CSV" só aparecia quando o script rodava e, no celular, quebrava a linha do título e empurrava a tabela. Com a classe `js`, os botões que o script liga ("Baixar CSV" e "Copiar link") já ocupam o seu lugar na primeira pintura. O "Copiar link" depende da área de transferência, que só existe em página segura, então o script inline marca também `clipboard` quando ela existe, e o botão só é reservado nesse caso.
 
 O teste de regressão (`e2e/municipality.spec.ts`) mede o CLS da ficha 3155504 com um `PerformanceObserver`, no tamanho de computador e no de celular do Lighthouse, atrasando os scripts em 800 ms para o caso ruim aparecer sempre. O CLS fica abaixo de 0,005 nos dois. No caso negativo, a mesma página sem a linha do script inline, ele passa de 0,05. Sem a regra dos botões, o teste do celular reprova (0,011).
+
+## Produto web: as 537 safras na Análise (fase 12)
+
+Pedido do usuário (2026-11-20): o gráfico de pontos das safras estaduais, até então só no README, entra na Análise logo depois do gráfico do Rio Grande do Sul. Ele mostra que o padrão vale para o conjunto, e não só para o estado com a associação mais forte. Os painéis das 16 UFs continuam depois, atrás do botão.
+
+**Duas faixas no mesmo eixo.** A de cima tem as 88 safras com seca na janela crítica, e a de baixo todas as 537, com e sem seca. Cada faixa traz escrito o número do achado que a descreve: 73% junto das safras com seca, 43% junto de todas. A faixa de baixo inclui as safras com seca porque o 43% do achado é sobre todas as safras, e não sobre as sem seca. Separar as sem seca mostraria uma fração que o pacote não publica. As safras com seca ficam na cor da seca nas duas faixas. Os números das faixas ficam na cor do texto, maiores e em negrito: em marrom, o 73% dava 4,24:1 no tema escuro, abaixo dos 4,5:1 do texto (o axe acusou), o mesmo caso da faixa do risco de seca na ficha do município.
+
+**Pontos sem sobreposição.** Os pontos são posicionados no build (beeswarm guloso: cada ponto, em ordem de anomalia, vai para a linha livre mais perto do meio), com raio de 3 unidades num quadro de 1.000 e leve transparência. A largura vai até 56 rem: na largura inteira, a faixa de todas as safras ficava baixa e larga demais. Não há JavaScript.
+
+**Números.** O eixo é a anomalia do rendimento em relação à tendência, com a linha do zero rotulada "tendência" e as pontas "abaixo da tendência" e "acima da tendência". Os rótulos do eixo citam a coluna `climate_yield_by_state/yield_anomaly` (operação `within`). O 73%, o 43%, o 88 e o 537 citam o `headline` do `analysis.json`. O build recusa o gráfico se as safras desenhadas não forem exatamente as do `headline` (contagens e frações abaixo da tendência).
+
+**Teste.** Cada faixa tem tantos pontos quanto o `headline` conta, a fração dos marcados abaixo da tendência é a do rótulo, cada ponto está do seu lado da linha e nenhum se sobrepõe. O teste pegou um ponto quase sobre a linha que caía do lado errado: os pontos eram arredondados a 0,1 unidade, e a linha do zero não. A linha passou a ser arredondada do mesmo jeito.
+
+O 73% continua na primeira tela no computador, ao lado do título: o gráfico novo fica abaixo da figura do Rio Grande do Sul.
