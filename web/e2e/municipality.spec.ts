@@ -172,6 +172,62 @@ test.describe("the municipality page", () => {
   });
 });
 
+// Layout shift (a quality limit): the page must look, at the first paint, as its script leaves
+// it (Figura 1 with only the chosen crop, the CSV and "Copiar link" buttons in place), so nothing
+// moves when the script runs, on a computer and on a phone (Lighthouse's sizes). The script is
+// delayed so the first paint surely comes before it; the negative case removes the class set
+// before the first paint and must see the shift that Lighthouse measured (0.12).
+test.describe("the municipality page does not shift when its script runs", () => {
+  const HEAVIEST = "/municipio/3155504/";
+  const COMPUTER = { width: 1350, height: 940 };
+  const PHONE = { width: 412, height: 823 };
+  async function layoutShift(
+    page: Page,
+    size: { width: number; height: number },
+    withoutPrePaintClass = false,
+  ): Promise<number> {
+    await page.setViewportSize(size);
+    await page.addInitScript(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) {
+          if (!entry.hadRecentInput) (window as unknown as { __cls: number }).__cls += entry.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.route("**/_astro/*.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await route.continue();
+    });
+    if (withoutPrePaintClass) {
+      await page.route(`**${HEAVIEST}`, async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace('document.documentElement.classList.add("js");', "");
+        await route.fulfill({ response, body: html });
+      });
+    }
+    await page.goto(HEAVIEST);
+    await expect(page.locator("[data-series-figure].series--js")).toHaveCount(1);
+    await page.waitForTimeout(300);
+    return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+  }
+
+  test("nothing moves on a computer", async ({ page }) => {
+    expect(await layoutShift(page, COMPUTER)).toBeLessThan(0.005);
+  });
+
+  test("nothing moves on a phone", async ({ page }) => {
+    expect(await layoutShift(page, PHONE)).toBeLessThan(0.005);
+  });
+
+  test("without the class set before the first paint, the shift is caught (negative case)", async ({ browser }) => {
+    // A page of its own: the stripped inline script is outside the CSP's hashes, harmlessly.
+    const page = await browser.newPage();
+    expect(await layoutShift(page, COMPUTER, true)).toBeGreaterThan(0.05);
+    await page.close();
+  });
+});
+
 test.describe("Municípios and the state pages", () => {
   test("list the 27 states and, in each, every municipality of the state", async ({ page, request }) => {
     await page.goto("/municipios/");

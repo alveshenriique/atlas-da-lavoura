@@ -74,6 +74,14 @@ const firstLater = m.firstPamYear !== null && Number(m.firstPamYear.value) > 197
         <link rel="preload" href={file.url} as="font" type="font/woff2" crossorigin />
       ))
     }
+    <script is:inline>
+      // Before the first paint: with JavaScript, Figura 1 shows only the chosen crop and its
+      // controls from the start, and the CSV and "Copiar link" buttons already hold their place
+      // (municipality.css), so nothing moves when the page's script takes over. Without
+      // JavaScript every crop stays visible, each with its table, and the buttons stay hidden.
+      document.documentElement.classList.add("js");
+      if (navigator.clipboard) document.documentElement.classList.add("clipboard");
+    </script>
   </Fragment>
 
   <article class="ficha">
@@ -278,7 +286,13 @@ const firstLater = m.firstPamYear !== null && Number(m.firstPamYear.value) > 197
           </div>
           <div id="figura-1-paineis" class="series__panels" role="tabpanel" aria-labelledby="aba-grafico">
             {m.figures.map((f) => (
-              <div class="series__panel" data-series-panel={f.id} aria-label={f.label} role="group">
+              <div
+                class="series__panel"
+                data-series-panel={f.id}
+                data-default={f.id === (main?.id ?? m.figures[0]?.id) ? "" : undefined}
+                aria-label={f.label}
+                role="group"
+              >
                 <h3 class="series__crop">{f.label}</h3>
                 <div class="series__chart">
                   {f.chart ? (

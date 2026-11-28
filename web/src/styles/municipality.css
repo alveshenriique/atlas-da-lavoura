@@ -406,7 +406,43 @@
 }
 
 /* With the script: one crop at a time (its name is in the select), and the chart or the
-   table, as the tabs say. */
+   table, as the tabs say. The html element gets the "js" class before the first paint (an
+   inline script in the page's head), so the figure already looks like this before the page's
+   script runs: only the default crop, the controls in place, no table. Nothing moves when the
+   script takes over (a layout shift of 0.12 otherwise, measured by Lighthouse). */
+.js [data-series-figure]:not(.series--js) [data-series-panel]:not([data-default]),
+.js [data-series-figure]:not(.series--js) [data-series-data] {
+  display: none;
+}
+
+.js [data-series-figure] .series__toolbar {
+  display: flex;
+}
+
+.js [data-series-figure] .series__tabs[hidden] {
+  display: flex;
+}
+
+.js [data-series-figure] .series__control[hidden] {
+  display: flex;
+}
+
+/* The buttons the script turns on, in place from the first paint: on a phone the CSV button
+   of Tabela 1 wraps below its title and pushed the table down (a shift of 0.04). The copy
+   button only where the script will turn it on (the clipboard needs a secure page). */
+.js [data-csv][hidden] {
+  display: inline;
+}
+
+.js.clipboard .ficha__links li:has(> [data-copy-link][hidden]) {
+  display: revert;
+}
+
+.js.clipboard [data-copy-link][hidden] {
+  display: inline;
+}
+
+.js [data-series-figure] .series__crop,
 .series--js .series__crop,
 .series--js [data-series-data] > summary {
   position: absolute;
