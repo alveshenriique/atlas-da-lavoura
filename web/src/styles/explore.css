@@ -842,32 +842,14 @@ html:not(.js) .explore__loading {
 }
 
 /* --- Area × yield (GrowthDecomposition.astro), below the map: rendered at build time, and
-   by the browser only as it nears the screen. --- */
+   by the browser only as it nears the screen. The layout grammar: the title on the left
+   margin, the lead in the text columns, the figure in all twelve. --- */
 .growth {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  row-gap: 1.5rem;
   margin-top: 3rem;
   padding-top: 2rem;
   border-top: 1px solid var(--color-grid);
   content-visibility: auto;
   contain-intrinsic-size: auto 40rem;
-}
-
-.growth > * {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-
-@media (min-width: 64rem) {
-  .growth__text {
-    grid-column: 1 / span 4;
-  }
-
-  .growth__figure {
-    grid-column: 5 / span 8;
-  }
 }
 
 .growth__heading {
@@ -880,19 +862,19 @@ html:not(.js) .explore__loading {
   font-family: var(--font-serif);
   font-size: var(--size-deck);
   line-height: 1.5;
-  max-width: var(--measure);
+  max-width: var(--text-width);
 }
 
 .growth__figure {
-  margin: 0;
+  margin: 1.5rem 0 0;
 }
 
+/* Title, then the legend below it, on the left margin. */
 .growth__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--color-text);
 }
@@ -1038,15 +1020,16 @@ html:not(.js) .explore__loading {
 /* Why coffee's production grew while its area shrank, under its bars and aligned with them. */
 .growth__note {
   margin: 0.35rem 0 0 var(--label);
-  max-width: 40rem;
+  max-width: var(--text-width);
   color: var(--color-text-secondary);
 }
 
+/* The source, then the figure's links below it, on the left margin. */
 .growth__caption {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.4rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
   margin-top: 1.25rem;
   padding-top: 0.6rem;
   border-top: 1px solid var(--color-grid);
@@ -1055,7 +1038,7 @@ html:not(.js) .explore__loading {
 
 .growth__caption p {
   margin: 0;
-  max-width: 44rem;
+  max-width: var(--text-width);
 }
 
 .figure__links {

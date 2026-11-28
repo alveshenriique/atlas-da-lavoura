@@ -21,7 +21,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   { path: "/municipios/", prefix: false, status: "ready" },
   { path: "/municipios/", prefix: true, status: "ready" },
   { path: "/municipio/", prefix: true, status: "ready" },
-  { path: "/metodo/", prefix: false, status: "under-construction" },
+  { path: "/metodo/", prefix: false, status: "ready" },
 ];
 
 /** The status of the page at a path, or null for a path that is not a page (the 404). */

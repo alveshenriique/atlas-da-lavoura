@@ -5,7 +5,7 @@
 import "../../styles/analysis.css";
 import "../../styles/municipality.css";
 
-import MunicipalitySearch from "../../components/MunicipalitySearch.astro";
+import SearchBand from "../../components/SearchBand.astro";
 import Num from "../../components/Num.astro";
 import Base from "../../layouts/Base.astro";
 import { loadDataFile } from "../../lib/data";
@@ -35,15 +35,9 @@ const total = sourced("catalog.json", "/municipality_count", "int");
       como se compara com a região imediata, o estado e o Brasil, e o risco de seca da região.
     </p>
   </div>
-  <section class="band search-band" aria-labelledby="busca-titulo">
-    <div class="container search-band__row">
-      <div class="search-band__intro">
-        <h2 id="busca-titulo">Procurar um município</h2>
-        <p class="small">Digite o nome e escolha na lista; a ficha abre em seguida.</p>
-      </div>
-      <MunicipalitySearch />
-    </div>
-  </section>
+  <SearchBand title="Procurar um município">
+    Digite o nome e escolha na lista; a ficha abre em seguida.
+  </SearchBand>
   <section class="container ficha__section" aria-labelledby="por-uf">
     <h2 id="por-uf" class="ficha__h2">Por estado</h2>
     <ul class="states-list">

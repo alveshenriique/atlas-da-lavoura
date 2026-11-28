@@ -7,7 +7,7 @@
 import "../styles/analysis.css";
 
 import AnalysisFigure from "../components/AnalysisFigure.astro";
-import MunicipalitySearch from "../components/MunicipalitySearch.astro";
+import SearchBand from "../components/SearchBand.astro";
 import Num from "../components/Num.astro";
 import Base from "../layouts/Base.astro";
 import { analysisModel } from "../lib/analysis";
@@ -173,17 +173,9 @@ const preloads = [
       </section>
     </div>
 
-    <section id="busca" class="band search-band" aria-labelledby="busca-titulo">
-      <div class="container search-band__row">
-        <div class="search-band__intro">
-          <h2 id="busca-titulo">{bindShortWords("E no seu município?")}</h2>
-          <p class="small">
-            Produção desde <Num n={pamFirstYear} />, comparação com a região e o estado, ranking e o
-            risco de seca na floração da região.
-          </p>
-        </div>
-        <MunicipalitySearch />
-      </div>
-    </section>
+    <SearchBand id="busca" title="E no seu município?">
+      Produção desde <Num n={pamFirstYear} />, comparação com a região e o estado, ranking e o risco
+      de seca na floração da região.
+    </SearchBand>
   </article>
 </Base>

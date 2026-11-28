@@ -10,6 +10,19 @@ import { findUnsourcedNumbers } from "./provenance";
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const PANELS_IN_VIEW = ".figure__panels > .panels > .panel";
 
+/** Where column n of the page's 12-column grid ends, measured on the header's container. */
+async function columnEnd(page: Page, n: number): Promise<number> {
+  return page.locator(".site-header .container").evaluate((el, n) => {
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const left = box.left + parseFloat(style.paddingLeft);
+    const inner = box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const gutter = parseFloat(style.paddingLeft);
+    const column = (inner - 11 * gutter) / 12;
+    return left + n * column + (n - 1) * gutter;
+  }, n);
+}
+
 /** Titles with a line ending in a word of one or two letters, as laid out right now. */
 async function shortWordLineEndings(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -220,7 +233,7 @@ test.describe("typography and layout", () => {
     expect(outside).toEqual([]);
   });
 
-  test("a 1,240 px grid with a reading measure for the text", async ({ page }) => {
+  test("a 1,240 px grid with the running text in columns 1 to 7", async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto("/");
     const width = (selector: string) =>
@@ -230,7 +243,8 @@ test.describe("typography and layout", () => {
         .evaluate((el) => el.getBoundingClientRect().width);
     expect(await width(".site-header .container")).toBeLessThanOrEqual(1240);
     expect(await width(".top-strip .container")).toBe(await width(".site-header .container"));
-    expect(await width(".opening__deck")).toBeLessThanOrEqual(38 * 16);
+    const deck = await page.locator(".opening__deck").evaluate((el) => el.getBoundingClientRect().right);
+    expect(Math.abs(deck - (await columnEnd(page, 7)))).toBeLessThanOrEqual(1);
     expect(await width(".figure")).toBeGreaterThan(1100);
   });
 
@@ -371,8 +385,10 @@ test.describe("editorial review", () => {
         ),
       );
       expect(new Set(lefts).size, `left edges at ${width}px: ${lefts.join(", ")}`).toBe(1);
-      const deck = await page.locator(".opening__deck").evaluate((el) => el.getBoundingClientRect().width);
-      expect(deck).toBeLessThanOrEqual(38 * 16);
+      // Running text: columns 1 to 7 from 64rem (the layout grammar), the reading measure below.
+      const deck = await page.locator(".opening__deck").evaluate((el) => el.getBoundingClientRect());
+      if (width >= 1024) expect(Math.abs(deck.right - (await columnEnd(page, 7))), `at ${width}px`).toBeLessThanOrEqual(1);
+      else expect(deck.width).toBeLessThanOrEqual(38 * 16);
     }
   });
 
@@ -486,6 +502,68 @@ test.describe("editorial review", () => {
     await expect(button).toHaveAccessibleName("Mostrar menos UFs");
     await page.keyboard.press("Enter");
     await expect(more.locator(".panel").first()).toBeHidden();
+  });
+
+  test("every state harvest after the Rio Grande do Sul: each share beside its group, dots on the right side of the trend, none overlapping", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const base = await page.evaluate(() => document.documentElement.dataset.dataBase ?? "");
+    const { headline } = (await (await request.get(`${base}analysis.json`)).json()) as {
+      headline: {
+        state_years: number;
+        water_deficit_state_years: number;
+        below_trend_share_all_years: number;
+        below_trend_share_water_deficit_years: number;
+      };
+    };
+    // Right after the focus-state chart, before the 16 state panels.
+    const order = await page.evaluate(() => {
+      const top = (s: string) => document.querySelector(s)?.getBoundingClientRect().top ?? NaN;
+      return [top(".figure__focus"), top(".swarm"), top(".figure__panels")];
+    });
+    expect(order[1]).toBeGreaterThan(order[0]!);
+    expect(order[2]).toBeGreaterThan(order[1]!);
+    const lanes = [
+      { key: "drought", count: headline.water_deficit_state_years, share: headline.below_trend_share_water_deficit_years },
+      { key: "all", count: headline.state_years, share: headline.below_trend_share_all_years },
+    ];
+    for (const lane of lanes) {
+      const el = page.locator(`.swarm__lane--${lane.key}`);
+      // The share of the finding is written inside the lane it describes, with its count.
+      await expect(el.locator(".swarm__label .swarm__share")).toHaveAttribute("value", String(lane.share));
+      await expect(el.locator(".swarm__label")).toContainText(lane.count.toLocaleString("pt-BR"));
+      const dots = await el.locator("svg.swarm__plot").evaluate((svg) => {
+        const zero = Number(svg.querySelector(".swarm__zero")?.getAttribute("x1"));
+        const r = Number(svg.querySelector("circle")?.getAttribute("r"));
+        const all = [...svg.querySelectorAll("circle")].map((c) => ({
+          x: Number(c.getAttribute("cx")),
+          y: Number(c.getAttribute("cy")),
+          deficit: c.classList.contains("swarm__dot--deficit"),
+          below: c.hasAttribute("data-below"),
+        }));
+        let overlaps = 0;
+        for (let i = 0; i < all.length; i++)
+          for (let j = i + 1; j < all.length; j++)
+            if (Math.hypot(all[i]!.x - all[j]!.x, all[i]!.y - all[j]!.y) < 2 * r - 0.2) overlaps++;
+        return {
+          n: all.length,
+          deficit: all.filter((d) => d.deficit).length,
+          below: all.filter((d) => d.below).length,
+          // A harvest below the trend never sits right of the line, nor one above it left.
+          wrongSide: all.filter((d) => (d.below ? d.x > zero : d.x < zero)).length,
+          overlaps,
+        };
+      });
+      expect(dots.n).toBe(lane.count);
+      expect(dots.deficit).toBe(lane.key === "drought" ? lane.count : headline.water_deficit_state_years);
+      // The harvests below the trend are the share the label prints, each on its side of the line.
+      expect(dots.below / dots.n).toBeCloseTo(lane.share, 3);
+      expect(dots.wrongSide).toBe(0);
+      expect(dots.overlaps).toBe(0);
+    }
+    await expect(page.locator(".swarm__trend-mark")).toHaveText("tendência");
   });
 
   test("the comparison-cell definition opens on demand", async ({ page }) => {

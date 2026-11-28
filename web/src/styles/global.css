@@ -5,6 +5,20 @@
   --layout-max: 77.5rem; /* 1,240 px */
   --gutter: clamp(1rem, 0.6rem + 1.8vw, 1.5rem);
   --measure: 38rem; /* running text: about 70 characters of the sans */
+  /* The width of running text (the layout grammar, docs/DECISOES.md): on a phone and a
+     tablet, the reading measure; from 64rem, exactly the columns 1 to 7 of the 12-column
+     grid of .container, wherever the text sits (in a grid or not). Seven columns of a
+     container whose inner width is W = min(100vw, layout-max) - 2 gutters, with 11 gutters
+     between 12 columns: 7(W - 11g)/12 + 6g = 7 min(100vw, layout-max)/12 - 19g/12. Where
+     the page has a classic scrollbar and is narrower than layout-max, 100vw counts the
+     scrollbar and the text ends up to 10px into the gutter after column 7, never in column 8. */
+  --text-width: var(--measure);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --text-width: calc(min(100vw, var(--layout-max)) * 7 / 12 - var(--gutter) * 19 / 12);
+  }
 }
 
 *,
@@ -150,6 +164,7 @@ ol ::marker {
 }
 
 .sources {
+  max-width: var(--text-width);
   margin: 0;
   list-style: decimal;
 }
@@ -163,13 +178,13 @@ ol ::marker {
   font-size: var(--text-subtitle);
 }
 
-.source__name {
-  margin: 0 0 0.35rem;
-  font-size: var(--text-subtitle);
-}
-
+/* The citation is the source's heading: the name is in it, so it is not repeated. */
 .source__citation {
   margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .source__facts {
@@ -184,9 +199,8 @@ ol ::marker {
   display: contents;
 }
 
+/* Labels are text, not numbers: in the sans, like every label of the site. */
 .source__facts dt {
-  font-family: var(--font-mono);
-  font-feature-settings: var(--font-mono-features);
   color: var(--color-text-secondary);
 }
 
@@ -195,11 +209,14 @@ ol ::marker {
   overflow-wrap: anywhere;
 }
 
-/* --- Layout: a 1,240 px container with a 12-column grid. Every block starts on the first
-   column line, the same left margin as the brand in the header; running text keeps a
-   reading measure, while figures, highlighted numbers and maps take the wider columns.
-   Pages wrap their content in .container themselves, so a highlight band (.band) can run
-   the full width with its own background. --- */
+/* --- Layout: a 1,240 px container with a 12-column grid, and one grammar for every page
+   (docs/DECISOES.md, "Gramática de layout"): one left margin (every section title starts on
+   column 1, never a title on the left with its content on the right); running text in
+   columns 1 to 7 (--text-width); figures and tables in columns 1 to 12; the right-hand
+   column (9 to 12) only for the answer to what is on its left (the main number of the
+   Análise and of the municipality page, the Explorar's panel, the actions of the home
+   band); bands with a background run the full width and follow the same rules inside.
+   Pages wrap their content in .container themselves, so a band can run the full width. --- */
 .container {
   width: 100%;
   max-width: var(--layout-max);
@@ -219,21 +236,14 @@ ol ::marker {
 }
 
 .col-text {
-  max-width: var(--measure);
+  max-width: var(--text-width);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .grid > .col-text {
-    grid-column: 1 / span 8;
+    grid-column: 1 / span 7;
+    max-width: none;
   }
-
-  .grid > .col-feature {
-    grid-column: 1 / span 10;
-  }
-}
-
-.grid > .col-wide {
-  grid-column: 1 / -1;
 }
 
 .band {
@@ -372,22 +382,17 @@ ol ::marker {
   color: var(--color-text-muted);
 }
 
-.site-footer__row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-}
-
+/* The notes, then the links, on the page's left margin: no list of links on the right. */
 .site-footer__text p {
-  max-width: var(--measure);
+  max-width: var(--text-width);
   margin-block: 0 0.4rem;
 }
 
 .site-footer__links {
   display: flex;
-  gap: 1.25rem;
-  margin: 0;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0.8rem 0 0;
   padding: 0;
   list-style: none;
 }

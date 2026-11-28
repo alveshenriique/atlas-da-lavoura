@@ -127,8 +127,8 @@ test.describe("404, robots and sitemap", () => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
     // The finished pages with a single address, then the 27 state lists and every
-    // municipality page of the index; the Método, still under construction, stays out.
-    expect(SITEMAP_PATHS).toEqual(["/", "/explorar/", "/municipios/"]);
+    // municipality page of the index. Every page of the site is finished now.
+    expect(SITEMAP_PATHS).toEqual(["/", "/explorar/", "/municipios/", "/metodo/"]);
     const base = await (await request.get("/")).text().then((html) => /data-data-base="([^"]+)"/.exec(html)?.[1] ?? "");
     const index = (await (await request.get(`${base}municipalities.json`)).json()) as {
       municipalities: { municipality_id: number[] };
@@ -141,7 +141,6 @@ test.describe("404, robots and sitemap", () => {
     ].map((path) => `${SITE}${path}`);
     expect(listed).toEqual(expected);
     expect(new Set(listed).size).toBe(listed.length);
-    expect(listed).not.toContain(`${SITE}/metodo/`);
   });
 
   test("pages under construction say so, carry noindex and keep their canonical", async ({ page }) => {

@@ -4,8 +4,9 @@
 
 /* --- Intro band: one sentence on what the Atlas is and the three things to do in it,
    above the opening; low, so the main number stays high on the first screen. From 64rem it
-   takes two columns of the grid: the sentence on the left at a reading measure, the actions
-   stacked on the right, each a full-width row with an arrow. Below that, all stacked. --- */
+   takes two columns of the grid: the sentence in the text columns (1 to 7), the actions
+   stacked on the right (9 to 12), each a full-width row with an arrow: the actions answer the
+   sentence. Below that, all stacked. --- */
 .intro {
   padding-block: 0.9rem 1rem;
 }
@@ -33,7 +34,7 @@
 
 .intro__text {
   margin: 0;
-  max-width: 46rem;
+  max-width: var(--text-width);
   text-wrap: pretty;
 }
 
@@ -80,8 +81,9 @@
   outline-offset: 0;
 }
 
-/* --- Opening: title and deck on the left eight columns, the main number on the right four,
-   at the height of the title. On a phone the order stays: title, deck, number. --- */
+/* --- Opening: the title on the left eight columns, the deck in the text columns (1 to 7),
+   the main number on the right four (9 to 12), at the height of the title: the number
+   answers the title. On a phone the order stays: title, deck, number. --- */
 .opening {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -125,7 +127,7 @@
   font-size: var(--size-deck);
   line-height: 1.5;
   color: var(--color-text-secondary);
-  max-width: var(--measure);
+  max-width: var(--text-width);
   margin: 0;
 }
 
@@ -170,12 +172,13 @@
   margin: 0;
 }
 
+/* The figure's title, then its legend below it, both on the left margin (no content to the
+   right of a title). */
 .figure__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--color-text);
 }
@@ -282,11 +285,12 @@
 }
 
 /* The caption: source on the left, the data, method and anchor links on the right. */
+/* The source, then the figure's links below it, both on the left margin. */
 .figure__caption {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.4rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
   margin-top: 1.5rem;
   padding-top: 0.6rem;
   border-top: 1px solid var(--color-grid);
@@ -295,7 +299,7 @@
 
 .figure__caption p {
   margin: 0;
-  max-width: 48rem;
+  max-width: var(--text-width);
 }
 
 .figure__links {
@@ -584,125 +588,89 @@
   margin: 0.5rem 0 0;
 }
 
-/* --- Search band: full width with its own background, title on the left, the field and
-   "Abrir ficha" on the right. --- */
-.search-band {
-  margin-top: clamp(2.5rem, 6vw, 4.5rem);
-  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+/* --- All the state harvests of the finding (components/charts/StateYearsSwarm.astro): two
+   lanes on one axis, the trend at zero, small translucent dots that never overlap. --- */
+/* The full width of the figure, like the chart of the Rio Grande do Sul above it. */
+.swarm {
+  margin-top: 2rem;
 }
 
-.search-band__row {
+.swarm__lanes {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem var(--gutter);
+  gap: 0.9rem;
 }
 
-@media (min-width: 48rem) {
-  .search-band__row {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: center;
-  }
-
-  .search-band__intro {
-    grid-column: 1 / span 6;
-  }
-
-  .search-band__row .search {
-    grid-column: 7 / -1;
-  }
-}
-
-.search-band h2 {
-  margin: 0 0 0.4rem;
-}
-
-.search-band__intro p {
-  margin: 0;
+.swarm__label {
+  margin: 0 0 0.25rem;
   color: var(--color-text-secondary);
-  max-width: 30rem;
 }
 
-.search__label {
-  display: block;
-  margin-bottom: 0.25rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.search__row {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-}
-
-.search__field {
-  position: relative;
-  flex: 1;
-}
-
-.search__input {
-  width: 100%;
-  padding: 0.5rem 0;
-  border: 0;
-  border-bottom: 2px solid var(--color-text);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
+.swarm__label .swarm__share {
   font-size: var(--size-deck);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-.search__input::placeholder {
+
+.swarm__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.swarm__zero {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.swarm__dot {
+  fill: var(--color-neutral);
+  fill-opacity: 0.7;
+}
+
+.swarm__dot--deficit {
+  fill: var(--color-dry);
+  fill-opacity: 0.85;
+}
+
+.swarm__axis {
+  position: relative;
+  height: 1.6rem;
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--color-grid);
   color: var(--color-text-muted);
-  opacity: 1;
 }
 
-.search__button {
-  padding: 0.7rem 1.2rem;
-  border: 0;
-  background: var(--color-text);
-  color: var(--color-background);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.search__options {
+.swarm__axis span {
   position: absolute;
-  z-index: 3;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  margin: 0;
-  padding: 0.25rem 0;
-  list-style: none;
-  border: 1px solid var(--color-text-muted);
-  background: var(--color-background);
+  top: 0.3rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-.search__options[hidden] {
-  display: none;
-}
-
-.search__options [role="option"] {
+.swarm__trend {
+  position: relative;
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.45rem 0.8rem;
-  cursor: pointer;
-}
-
-.search__options [role="option"][aria-selected="true"],
-.search__options [role="option"]:hover {
-  background: var(--color-band);
-}
-
-.search__state {
-  color: var(--color-text-secondary);
-  font-size: var(--size-meta);
-}
-
-.search__help {
-  margin: 0.5rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--color-text-muted);
+}
+
+.swarm__trend-mark {
+  position: absolute;
+  left: var(--zero);
+  transform: translateX(-50%);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 47.99rem) {
+  .swarm__trend {
+    padding-top: 1.3rem;
+  }
+
+  .swarm__trend-mark {
+    top: 0;
+  }
 }

@@ -1,0 +1,110 @@
+/* The municipality search (components/MunicipalitySearch.astro) and the band that carries it
+   (components/SearchBand.astro), on the home page, the Municípios page and the 404. The band
+   runs the full width with its own background and follows the page's grammar inside: the
+   title on the left margin, the text and the field below it, in the text columns (1 to 7). */
+.search-band {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.search-band__row > * {
+  max-width: var(--text-width);
+}
+
+.search-band h2 {
+  margin: 0 0 0.4rem;
+}
+
+.search-band__intro p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.search-band .search {
+  margin-top: 1.25rem;
+}
+
+.search__label {
+  display: block;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.search__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.search__field {
+  position: relative;
+  flex: 1;
+}
+
+.search__input {
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--color-text);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--size-deck);
+}
+
+.search__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.search__button {
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  background: var(--color-text);
+  color: var(--color-background);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search__options {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  border: 1px solid var(--color-text-muted);
+  background: var(--color-background);
+}
+
+.search__options[hidden] {
+  display: none;
+}
+
+.search__options [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+.search__options [role="option"][aria-selected="true"],
+.search__options [role="option"]:hover {
+  background: var(--color-band);
+}
+
+.search__state {
+  color: var(--color-text-secondary);
+  font-size: var(--size-meta);
+}
+
+.search__help {
+  margin: 0.5rem 0 0;
+  color: var(--color-text-muted);
+}

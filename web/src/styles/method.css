@@ -1,0 +1,218 @@
+/* Método (pages/metodo.astro), after the approved editorial draft (page 9) with the combined
+   direction, laid out by the site's grammar (global.css): every section title on the left
+   margin; the deck, the links to check the work, the choices, the checks, the reading and the
+   corrections in the text columns (1 to 7, --text-width); the path of the data, a table of
+   six rows, in all twelve. Colours, fonts and sizes come from tokens.css. */
+
+.method {
+  padding-block: 1.5rem 3rem;
+}
+
+/* No rule below the head: the first section opens with its own. */
+.method__head {
+  padding-bottom: 0.5rem;
+}
+
+.method__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--size-display, 3.25rem);
+  line-height: 1.1;
+  margin: 0.3rem 0 0.9rem;
+  text-wrap: balance;
+}
+
+.method__deck {
+  font-family: var(--font-serif);
+  font-size: var(--size-deck);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  max-width: var(--text-width);
+  margin: 0;
+}
+
+/* The links to check the work: below the deck, on the left margin, in one wrapping row. */
+.method__links-label {
+  margin: 1.5rem 0 0.3rem;
+  color: var(--color-text-muted);
+}
+
+.method__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  max-width: var(--text-width);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.method__links a {
+  display: inline-block;
+  min-height: 1.5rem;
+  color: var(--color-text);
+}
+
+.method__section {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-grid);
+}
+
+.method__h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--size-headline, 1.75rem);
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+.method__aside {
+  color: var(--color-text-muted);
+  max-width: var(--text-width);
+}
+
+.method__text,
+.choices,
+.checks,
+.fixes {
+  max-width: var(--text-width);
+}
+
+/* --- The path of the data: numbered rows (the numbers are the list's own markers). --- */
+.steps {
+  margin: 0;
+  padding-left: 2.25rem;
+  list-style: decimal-leading-zero;
+}
+
+.step {
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--color-grid);
+}
+
+/* The grid sits inside the item, so the item stays a list item and keeps its marker. */
+.step__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.2rem 1.5rem;
+}
+
+.step::marker {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-mono-features);
+  font-size: var(--size-meta);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 64rem) {
+  .step__body {
+    grid-template-columns: 12rem minmax(0, 1fr) 16rem;
+    align-items: baseline;
+  }
+
+  .step__volume {
+    text-align: right;
+  }
+}
+
+.step__name {
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  margin: 0;
+}
+
+.step__what {
+  margin: 0;
+  font-family: var(--font-serif);
+  line-height: 1.5;
+}
+
+.step__volume {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* --- Method choices: a term and what it means for the numbers, one after the other. --- */
+.choices {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.choice {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-text);
+}
+
+.choice dt {
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.choice dd {
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* --- Validation: four checks, each with its number, one after the other. --- */
+.checks {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.check {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-text);
+}
+
+.check p {
+  margin: 0 0 0.5rem;
+  line-height: 1.55;
+}
+
+.check__number {
+  font-weight: 700;
+}
+
+.check__value {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-mono-features);
+}
+
+.check__note summary {
+  cursor: pointer;
+}
+
+.readings {
+  padding-left: 1.1rem;
+  line-height: 1.55;
+}
+
+.readings li + li {
+  margin-top: 0.35rem;
+}
+
+/* --- Corrections: short entries, as in the draft. --- */
+.fixes {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.fix {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--color-text-muted);
+}
+
+.fix__title {
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  margin: 0.2rem 0 0.4rem;
+}
+
+.fix p:last-child {
+  margin: 0;
+  font-family: var(--font-serif);
+  line-height: 1.5;
+}

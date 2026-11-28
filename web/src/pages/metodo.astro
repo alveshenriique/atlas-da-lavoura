@@ -1,78 +1,436 @@
 ---
+// Método: for whoever wants to understand and check the work. After the approved editorial
+// draft (page 9) with the combined direction, laid out by the site's grammar (every title on
+// the left margin, text in columns 1 to 7, the path of the data as a table in all twelve): the path of the data in steps, the method
+// choices that change the numbers, the validation (including the one choice the conclusions
+// depend on), the statistical reading by region, the record of corrections and the full
+// sources, with links to the data, the code and the dbt documentation. Every number cites the
+// data package (lib/provenance.ts); what the package does not publish (the sensitivity table,
+// the row counts of each layer) is described in words and linked to the documentation.
+import "../styles/method.css";
+
 import Num from "../components/Num.astro";
-import UnderConstruction from "../components/UnderConstruction.astro";
 import Base from "../layouts/Base.astro";
 import { fullCitations } from "../lib/citations";
+import { dataBasePath, loadCatalog, loadDataFile, release } from "../lib/data";
 import { DBT_DOCS_URL } from "../lib/site-pages";
 import { sourced } from "../lib/sourced";
 import { bindShortWords } from "../lib/typography";
 
-// The publication date of the data; the technical version stays in the footer.
+const catalog = loadCatalog();
+const repository = catalog.project.repository;
+const doc = (name: string) => `${repository}/blob/main/docs/${name}`;
 const published = sourced("catalog.json", "/meta/data_version", "longdate");
 const citations = fullCitations();
+
+const param = (name: string, fmt: "year" | "int") => sourced("catalog.json", `/parameters/${name}`, fmt);
+const p = {
+  baseYear: param("deflation_base_year", "year"),
+  realFrom: param("real_value_first_year", "year"),
+  coffeeBreak: param("coffee_unit_break_year", "year"),
+  coffeeSplit: param("coffee_breakdown_first_year", "year"),
+  climateFrom: param("climate_first_harvest_year", "year"),
+  normalFrom: param("climate_normal_start_year", "year"),
+  normalTo: param("climate_normal_end_year", "year"),
+  trendFrom: param("yield_trend_start_year", "year"),
+  trendTo: param("yield_trend_end_year", "year"),
+  stressZ: param("stress_z_threshold", "int"),
+  heatC: param("heat_tmax_threshold_c", "int"),
+  heatDays: param("heat_min_extra_hot_days", "int"),
+};
+const sourceCount = sourced("manifest.json", "/meta/sources", "int", "count");
+const municipalities = sourced("catalog.json", "/municipality_count", "int");
+const firstYear = sourced("catalog.json", "/series/first_year", "year", "min");
+const lastYear = sourced("catalog.json", "/series/last_year", "year", "max");
+const files = sourced("manifest.json", "/files", "int", "count");
+const vertices = sourced("manifest.json", "/mesh/source_vertices", "compact");
+const tests = {
+  total: sourced("method.json", "/dbt_tests/total", "int"),
+  pass: sourced("method.json", "/dbt_tests/pass", "int"),
+  warn: sourced("method.json", "/dbt_tests/warn", "int"),
+  error: sourced("method.json", "/dbt_tests/error", "int"),
+};
+
+const method = loadDataFile<{ validation: { sidra_scope: { category: string[] } } }>("method.json");
+const comparedRow = method.validation.sidra_scope.category.indexOf("compared");
+const compared = sourced("method.json", `/validation/sidra_scope/cells/${comparedRow}`, "int");
+const documented = sourced("method.json", "/validation/sidra_discrepancies/status", "int", "count");
+const definition = sourced("method.json", "/validation/sidra_definition_pt", "text");
+const conabCompared = sourced("method.json", "/validation/conab/is_compared", "int", "count", "true");
+const conabBeyond = sourced("method.json", "/validation/conab/is_beyond_tolerance", "int", "count", "true");
+
+const headline = (field: string, fmt: "pct" | "int") => sourced("analysis.json", `/headline/${field}`, fmt);
+const set = {
+  hitRate: headline("below_trend_share_water_deficit_years", "pct"),
+  baseRate: headline("below_trend_share_all_years", "pct"),
+  deficits: headline("water_deficit_state_years", "int"),
+  all: headline("state_years", "int"),
+  positive: headline("regions_with_positive_correlation", "int"),
+  regions: headline("regions_with_correlation", "int"),
+};
 ---
 
 <Base
   title="Método"
-  description="Como o Atlas da Lavoura é feito: pipeline, validação externa, registro de correções e as fontes dos dados."
+  description="Como cada número do Atlas da Lavoura foi produzido: o caminho do dado, as escolhas de método, a validação contra o IBGE e a Conab, o registro de correções e as fontes."
 >
-  <UnderConstruction>
-    <p>
-      Esta página vai reunir o pipeline, a validação externa e o registro de correções. Por
-      enquanto, ela traz as fontes e as citações; a metodologia completa está na <a
-        href="https://github.com/alveshenriique/atlas-da-lavoura/blob/main/docs/METODOLOGIA.md"
-        >documentação do projeto</a
-      >, e a descrição de cada tabela e coluna, na <a href={DBT_DOCS_URL}>documentação do dbt</a>.
-    </p>
-  </UnderConstruction>
-  <div class="container grid">
-    <div class="col-text">
-      <h1 class="page-title">Método</h1>
-      <p class="placeholder">Dados publicados em <Num n={published} />.</p>
+  <div class="container method">
+    <header class="method__head">
+      <p class="kicker">Método</p>
+      <h1 class="method__title">{bindShortWords("Como cada número deste site foi produzido")}</h1>
+      <p class="method__deck">
+        Todo o caminho, das fontes públicas ao gráfico, é código aberto, testado a cada mudança e
+        pode ser refeito por qualquer pessoa. Dados publicados em <Num n={published} />.
+      </p>
+      <p id="para-conferir" class="method__links-label meta">Para conferir</p>
+      <ul class="method__links small" aria-labelledby="para-conferir">
+        <li><a href={repository}>Código-fonte no GitHub</a></li>
+        <li><a href={DBT_DOCS_URL}>Dicionário de dados e linhagem (dbt)</a></li>
+        <li><a href={release.asset_url}>Pacote de dados desta versão</a></li>
+        <li><a href={doc("VALIDACAO.md")}>Relatório de validação</a></li>
+        <li><a href={doc("METODOLOGIA.md")}>Metodologia completa</a></li>
+      </ul>
+    </header>
 
-      <section id="fontes" aria-labelledby="fontes-titulo">
-        <h2 id="fontes-titulo">Fontes e citações</h2>
-        <ol class="sources" data-structural="list">
-          {
-            citations.map((source) => (
-              <li class="source">
-                <h3 class="source__name">
-                  <span data-src={source.src("name_pt")}>{bindShortWords(source.name)}</span>
-                </h3>
-                <p class="source__citation" data-src={source.src("attribution_pt")}>
-                  {source.citation}
-                </p>
-                <dl class="source__facts">
+    <section class="method__section" aria-labelledby="caminho">
+      <h2 id="caminho" class="method__h2">O caminho do dado</h2>
+      <ol class="steps" data-structural="list">
+        <li class="step">
+          <div class="step__body">
+            <h3 class="step__name">Fontes públicas</h3>
+            <p class="step__what">
+              IBGE (produção agrícola dos municípios, divisão territorial e malha), Banco Central
+              (IPCA), BR-DWGD (clima diário em grade) e Conab (calendário de plantio e série das
+              safras).
+            </p>
+            <p class="step__volume small"><Num n={sourceCount} /> fontes</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step__body">
+            <h3 class="step__name">Ingestão</h3>
+            <p class="step__what">
+              Scripts em Python baixam cada fonte e podem rodar de novo sem duplicar nada; os
+              arquivos de clima são conferidos por um hash de integridade antes de ser lidos.
+            </p>
+            <p class="step__volume small">
+              <Num n={municipalities} /> municípios, <Num n={firstYear} />–<Num n={lastYear} />
+            </p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step__body">
+            <h3 class="step__name">Camada bruta</h3>
+            <p class="step__what">
+              Cópia fiel do que cada fonte entregou, em Parquet, com o clima diário agregado por
+              município. O banco pode ser recriado a partir dela.
+            </p>
+            <p class="step__volume small">clima desde a safra de <Num n={p.climateFrom} /></p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step__body">
+            <h3 class="step__name">Transformação</h3>
+            <p class="step__what">
+              Modelo dimensional no dbt: limpeza, junção das fontes e os cálculos de rendimento,
+              valor real, tendência e clima. Desenvolvido no PostgreSQL e publicado no BigQuery, com
+              o mesmo SQL nos dois.
+            </p>
+            <p class="step__volume small"><Num n={tests.total} /> testes de dados</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step__body">
+            <h3 class="step__name">Camada de servir</h3>
+            <p class="step__what">
+              Arquivos pequenos e pré-agregados, validados contra o contrato de dados e conferidos
+              de novo com o warehouse antes de publicar. Cada versão é imutável e conferida por hash;
+              a malha dos municípios é simplificada para a web.
+            </p>
+            <p class="step__volume small">
+              <Num n={files} /> arquivos · malha de <Num n={vertices} /> vértices na origem
+            </p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step__body">
+            <h3 class="step__name">Este site</h3>
+            <p class="step__what">
+              Páginas estáticas servidas por CDN, sem servidor nem banco exposto. Cada número cita o
+              arquivo de onde veio, e um teste confere que a página mostra exatamente o que ele diz.
+            </p>
+            <p class="step__volume small">custo zero</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="method__section" aria-labelledby="escolhas">
+      <h2 id="escolhas" class="method__h2">As escolhas que mudam os números</h2>
+      <dl class="choices">
+        <div class="choice">
+          <dt>Rendimento</dt>
+          <dd>
+            Produção dividida pela área colhida. Num território, é sempre a soma da produção pela
+            soma da área, nunca a média dos rendimentos dos municípios. Com área colhida pequena
+            demais, o rendimento de um município não é comparado.
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Valor real</dt>
+          <dd>
+            Corrigido pelo IPCA para reais de <Num n={p.baseYear} />, e só a partir de <Num
+              n={p.realFrom}
+            />: antes disso, a hiperinflação e as trocas de moeda tornam a conversão pouco
+            confiável.
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Café: a quebra de unidade</dt>
+          <dd>
+            Em <Num n={p.coffeeBreak} />, o IBGE passou a medir o café beneficiado, e não mais em coco.
+            Sem um fator de conversão publicado, nenhuma série, comparação ou variação atravessa esse
+            ano.
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Café arábica e canéfora</dt>
+          <dd>Separados na fonte só a partir de <Num n={p.coffeeSplit} />.</dd>
+        </div>
+        <div class="choice">
+          <dt>Janela crítica da soja</dt>
+          <dd>
+            O clima conta na floração e no enchimento dos grãos, nos meses definidos a partir do
+            calendário de plantio da Conab de cada UF. É a escolha de que as conclusões dependem
+            (veja a sensibilidade, abaixo).
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Normal climatológica</dt>
+          <dd>
+            Cada lugar é comparado com o próprio clima de <Num n={p.normalFrom} /> a <Num
+              n={p.normalTo}
+            />, o período-padrão da Organização Meteorológica Mundial, em desvios-padrão.
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Tendência</dt>
+          <dd>
+            O rendimento cresce com a tecnologia. A anomalia é o quanto cada safra ficou acima ou
+            abaixo de uma reta ajustada ao logaritmo do rendimento de <Num n={p.trendFrom} /> a <Num
+              n={p.trendTo}
+            />, por território.
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Classes de seca e de calor</dt>
+          <dd>
+            Uma safra tem seca quando o balanço hídrico da janela crítica fica pelo menos <Num
+              n={p.stressZ}
+            /> desvio-padrão abaixo da normal. Tem calor quando os dias acima de <Num n={p.heatC} /> °C
+            ficam pelo menos <Num n={p.stressZ} /> desvio-padrão acima da normal e pelo menos <Num
+              n={p.heatDays}
+            /> dias além dela.
+          </dd>
+        </div>
+        <div class="choice">
+          <dt>Na região, não no município</dt>
+          <dd>
+            O risco de seca é medido na região imediata e na UF. No nível de um município, o
+            rendimento varia demais de um ano para outro para separar o efeito do clima. É uma
+            associação, não uma causa: preço, pragas e tecnologia também entram no rendimento.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="method__section" aria-labelledby="validacao">
+      <h2 id="validacao" class="method__h2">A validação</h2>
+      <div class="checks">
+        <article class="check">
+          <p class="kicker">Contra o IBGE</p>
+          <p class="check__number"><Num n={compared} class="check__value" /> células comparadas</p>
+          <p>
+            Os totais do Brasil e das UFs que o IBGE publica foram comparados com a soma dos
+            municípios do projeto. Todos batem, exceto <Num n={documented} /> diferenças documentadas
+            uma a uma, em que o próprio IBGE publica um total diferente da soma dos seus municípios.
+          </p>
+          <details class="check__note small">
+            <summary>O que é uma célula comparada?</summary>
+            <p data-src={definition.src}>{definition.text}</p>
+          </details>
+        </article>
+        <article class="check">
+          <p class="kicker">Contra a Conab</p>
+          <p class="check__number"><Num n={conabCompared} class="check__value" /> safras estaduais de soja</p>
+          <p>
+            A Conab estima as safras por levantamento, com outro método. A comparação é um aviso, com
+            tolerância: <Num n={conabBeyond} /> safras ficam além dela e estão listadas no relatório.
+          </p>
+        </article>
+        <article class="check">
+          <p class="kicker">Testes de dados</p>
+          <p class="check__number"><Num n={tests.total} class="check__value" /> testes a cada build</p>
+          <p>
+            <Num n={tests.pass} /> aprovados, <Num n={tests.warn} /> avisos esperados e <Num n={tests.error} />{" "}
+            erros nesta versão dos dados: somas que fecham, chaves únicas, a regra do café e eventos
+            de seca conhecidos.
+          </p>
+        </article>
+        <article class="check">
+          <p class="kicker">Sensibilidade</p>
+          <p class="check__number">A escolha de que as conclusões dependem</p>
+          <p>
+            As conclusões se mantêm com limiares de calor e de geada vizinhos, com cortes de seca
+            diferentes e com outro estimador de tendência. Dependem de uma escolha: a janela crítica
+            da soja precisa cair na floração e no enchimento. Começando a janela no plantio, um mês
+            antes, a associação quase desaparece; com um mês a mais, ela se mantém. Os números
+            estão no <a href={`${doc("VALIDACAO.md")}#análise-de-sensibilidade`}>relatório de validação</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="method__section" aria-labelledby="leitura">
+      <h2 id="leitura" class="method__h2">O conjunto e cada região</h2>
+      <div class="method__text">
+        <p>
+          O achado da Análise é do conjunto: <Num n={set.hitRate} /> das <Num n={set.deficits} /> safras
+          estaduais com seca ficaram abaixo da tendência, contra <Num n={set.baseRate} /> de todas as{" "}
+          <Num n={set.all} />, e <Num n={set.positive} /> das <Num n={set.regions} /> regiões imediatas têm
+          correlação positiva entre o balanço hídrico e o rendimento. Se não houvesse associação, o
+          sinal seria positivo em cerca de metade das regiões.
+        </p>
+        <p>
+          O resultado de uma região é outra pergunta: se a série da própria região confirma o padrão
+          sozinha. Cada região tem poucas safras com seca, e um teste sobre tão poucas safras confirma
+          o padrão em pouco mais da metade das vezes, mesmo quando ele existe. Não confirmar é falta de
+          evidência, e não evidência de ausência.
+        </p>
+        <p>
+          Por isso a ficha de cada município lê a região dentro do conjunto, pela mesma comparação do
+          achado (as safras com seca contra as demais):
+        </p>
+        <ul class="readings">
+          <li><strong>A associação aparece:</strong> a comparação vai na direção do conjunto, e a série da região confirma a diferença.</li>
+          <li><strong>Vai na direção do conjunto:</strong> a comparação vai na mesma direção, mas a série da região é curta para confirmar a diferença sozinha; a ficha mostra o conjunto em seguida.</li>
+          <li><strong>O padrão do conjunto não aparece nesta região:</strong> as safras com seca não seguem o padrão; isso não descarta o risco de seca.</li>
+          <li><strong>Poucas safras com seca para comparar.</strong></li>
+        </ul>
+        <p class="small method__aside">
+          A correlação ao longo de todas as safras entra na ficha como informação complementar, e a
+          ficha diz quando ela discorda da comparação.
+        </p>
+      </div>
+    </section>
+
+    <section class="method__section" aria-labelledby="correcoes">
+      <h2 id="correcoes" class="method__h2">Registro de correções</h2>
+      <p class="method__text">
+        Antes de publicar, o projeto foi auditado contra fontes externas. O que estava errado está
+        registrado aqui, com o que foi feito; o relatório completo está no <a href={doc("VALIDACAO.md")}
+          >repositório</a
+        >.
+      </p>
+      <ul class="fixes">
+        <li class="fix">
+          <p class="kicker">Correção · Café</p>
+          <h3 class="fix__title">Mudança de unidade em <Num n={p.coffeeBreak} /></h3>
+          <p>
+            O café passou de "em coco" para beneficiado, que pesa cerca de metade. Séries que
+            atravessavam o ano foram cortadas em três (em coco, beneficiado e arábica), e um teste
+            impede que alguma volte a cruzar a quebra.
+          </p>
+        </li>
+        <li class="fix">
+          <p class="kicker">Correção · Clima</p>
+          <h3 class="fix__title">Anomalias regionais padronizadas de novo</h3>
+          <p>
+            A média dos desvios dos municípios encolhia a variação nas regiões e nas UFs, e o corte de
+            seca ficava mais exigente do que parecia. Cada território passou a ser comparado com a
+            própria normal de <Num n={p.normalFrom} /> a <Num n={p.normalTo} />.
+          </p>
+        </li>
+        <li class="fix">
+          <p class="kicker">Correção · Clima</p>
+          <h3 class="fix__title">Chuva relativa como razão de somas</h3>
+          <p>
+            A chuva de uma região em relação à normal passou a ser a soma da chuva pela soma da normal,
+            e não a média das razões dos municípios, que um município pequeno e muito seco distorcia.
+          </p>
+        </li>
+        <li class="fix">
+          <p class="kicker">Correção · Clima</p>
+          <h3 class="fix__title">Calor medido pela intensidade</h3>
+          <p>
+            Além de contar os dias quentes, o calor passou a somar o excesso de cada dia (graus-dia) e
+            a exigir pelo menos <Num n={p.heatDays} /> dias quentes além do normal, para que lugares
+            onde a normal quase não varia não virem "calor extremo" por poucos dias.
+          </p>
+        </li>
+        <li class="fix">
+          <p class="kicker">Correção · Área</p>
+          <h3 class="fix__title">Área plantada ou em produção</h3>
+          <p>
+            No café, a fonte publica a área em produção, e não a plantada. O nome da coluna e os
+            textos passaram a dizer isso.
+          </p>
+        </li>
+        <li class="fix">
+          <p class="kicker">Correção · Site</p>
+          <h3 class="fix__title">A região lida dentro do conjunto</h3>
+          <p>
+            A primeira versão da ficha de município dizia que a associação não aparecia em regiões
+            cuja série é curta demais para confirmar sozinha. Ela passou a ler cada região dentro do
+            conjunto, como descrito acima.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="fontes" class="method__section" aria-labelledby="fontes-titulo">
+      <h2 id="fontes-titulo" class="method__h2">Fontes e citações</h2>
+      <ol class="sources" data-structural="list">
+        {
+          citations.map((source) => (
+            <li class="source">
+              <h3 class="source__citation" data-src={source.src("attribution_pt")}>
+                {source.citation}
+              </h3>
+              <dl class="source__facts">
+                <div>
+                  <dt>Publicação</dt>
+                  <dd data-src={source.src("publisher")}>{source.publisher}</dd>
+                </div>
+                {source.period !== null && (
                   <div>
-                    <dt>Publicação</dt>
-                    <dd data-src={source.src("publisher")}>{source.publisher}</dd>
+                    <dt>Período</dt>
+                    <dd data-src={source.src("reference_period_pt")}>{source.period}</dd>
                   </div>
-                  {source.period !== null && (
-                    <div>
-                      <dt>Período</dt>
-                      <dd data-src={source.src("reference_period_pt")}>{source.period}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>Uso no projeto</dt>
-                    <dd data-src={source.src("used_for_pt")}>{source.usedFor}</dd>
-                  </div>
-                  <div>
-                    <dt>Condições de uso</dt>
-                    <dd data-src={source.src("terms_pt")}>{source.terms}</dd>
-                  </div>
-                  <div>
-                    <dt>Endereço</dt>
-                    <dd data-src={source.src("url")}>
-                      <a href={source.url}>{source.url}</a>
-                    </dd>
-                  </div>
-                </dl>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-    </div>
+                )}
+                <div>
+                  <dt>Uso no projeto</dt>
+                  <dd data-src={source.src("used_for_pt")}>{source.usedFor}</dd>
+                </div>
+                <div>
+                  <dt>Condições de uso</dt>
+                  <dd data-src={source.src("terms_pt")}>{source.terms}</dd>
+                </div>
+                <div>
+                  <dt>Endereço</dt>
+                  <dd data-src={source.src("url")}>
+                    <a href={source.url}>{source.url}</a>
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="small method__aside">
+        Os dados que o site usa estão no <a href={release.asset_url}>pacote desta versão</a> e, arquivo a
+        arquivo, em <a href={`${dataBasePath}/catalog.json`}>catalog.json</a>, o ponto de entrada.
+      </p>
+    </section>
   </div>
 </Base>
