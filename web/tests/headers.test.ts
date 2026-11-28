@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import {
   ASSET_RULES,
   CACHE,
+  HSTS_MAX_AGE,
+  HSTS_VALUE,
   checkLimits,
   contentSecurityPolicy,
   DOCUMENT_HEADERS,
@@ -86,5 +88,13 @@ describe("the _headers generator", () => {
     }
     expect(block("/favicon.svg")).not.toContain("! Content-Security-Policy");
     expect(ASSET_RULES.map(([pattern]) => pattern)).not.toContain("/favicon.svg");
+  });
+
+  it("asks for HTTPS for a year on the domain and its subdomains, without preload", () => {
+    expect(HSTS_MAX_AGE).toBe(31_536_000);
+    expect(HSTS_VALUE).toBe("max-age=31536000; includeSubDomains");
+    const text = renderHeaders({ csp: "default-src 'none'" });
+    expect(text).toContain(`/*\n  Content-Security-Policy: default-src 'none'\n  Strict-Transport-Security: ${HSTS_VALUE}\n`);
+    expect(text).not.toContain("preload");
   });
 });

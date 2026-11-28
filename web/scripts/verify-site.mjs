@@ -32,7 +32,7 @@ import { chromium } from "@playwright/test";
 
 import { robotsTxt } from "../src/lib/site-pages.ts";
 import { budgetFor } from "./budgets.mjs";
-import { CACHE, DOCUMENT_HEADERS, hashSource, inlineBlocks } from "./make-headers.mjs";
+import { CACHE, DOCUMENT_HEADERS, hashSource, HSTS_VALUE, inlineBlocks } from "./make-headers.mjs";
 
 const args = process.argv.slice(2);
 const docsAt = args.indexOf("--docs");
@@ -168,7 +168,7 @@ for (const path of PAGES) await guarded(`${path} answers`, async () => {
   const unlisted = blocks.scripts.map(hashSource).filter((hash) => !allowed.has(hash));
   check(`${path} every script is allowed by the CSP (inline hashed, none from another origin)`, unlisted.length === 0 && blocks.problems.length === 0, [...unlisted, ...blocks.problems].join(", "));
   check(`${path} frame-ancestors 'none'`, (csp.get("frame-ancestors") ?? []).join(" ") === "'none'");
-  check(`${path} HSTS with includeSubDomains`, /^max-age=[1-9]\d*; includeSubDomains/.test(h.get("strict-transport-security") ?? ""), h.get("strict-transport-security") ?? "missing");
+  check(`${path} HSTS for a year with includeSubDomains, no preload`, h.get("strict-transport-security") === HSTS_VALUE, h.get("strict-transport-security") ?? "missing");
   check(`${path} nosniff, referrer, permissions, frame options`,
     h.get("x-content-type-options") === "nosniff" &&
       h.get("referrer-policy") === "strict-origin-when-cross-origin" &&
@@ -200,7 +200,7 @@ const assets = [`/data/${pointer.data_version}/catalog.json`, ...(bundle ? [bund
 const carrying = [];
 for (const path of assets) {
   const h = (await get(`${origin}${path}`)).headers;
-  if (h.get("x-content-type-options") !== "nosniff" || !h.get("strict-transport-security")) carrying.push(`${path} without nosniff or HSTS`);
+  if (h.get("x-content-type-options") !== "nosniff" || h.get("strict-transport-security") !== HSTS_VALUE) carrying.push(`${path} without nosniff or the HSTS of a year`);
   for (const name of DOCUMENT_HEADERS) if (h.has(name)) carrying.push(`${path} ${name}`);
 }
 check("files carry HSTS and nosniff, not the document policies", carrying.length === 0, carrying.join(", ") || `${assets.length} files`);
