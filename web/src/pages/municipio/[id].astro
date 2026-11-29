@@ -39,9 +39,18 @@ const regionIds = municipalities.municipality_id.filter(
 const map = await minimap(m.uf, stateId, regionIds, m.id);
 const regionCount = sourced(m.regionFile, "/municipalities", "int", "count");
 const brdwgd = brdwgdShortCitation();
+// Every font of the first screen is preloaded, so it arrives with the others, before the
+// first paint: the mono semibold, the sans bold (the crop names of Tabela 1) and the subset of
+// the display number. Discovered only through the stylesheet, the last two arrived after the
+// first paint, and swapping them moved the table's columns (layout shift 0.005 with the
+// fallback fonts of the CI runner; docs/DECISOES.md, "Ficha do município sem deslocamento de
+// layout").
 const preloads = [
-  tokens.typefaces.numbers.files.find((file) => file.weight === 600),
-].filter((file) => file !== undefined);
+  tokens.typefaces.numbers.files.find((file) => file.weight === 600)?.url,
+  tokens.typefaces.text.files.find((file) => file.weight === 700)?.url,
+  tokens.displayNumber.subset.url,
+].filter((url) => url !== undefined);
+const fontType = (url: string) => (url.endsWith(".woff2") ? "font/woff2" : "font/woff");
 
 const cellText = (c: Cell) =>
   c.kind === "zero" ? "não produziu" : c.kind === "notyet" ? "ainda não existia" : "sem dado";
@@ -70,9 +79,7 @@ const firstLater = m.firstPamYear !== null && Number(m.firstPamYear.value) > 197
 <Base title={`${m.name} (${m.uf})`} description={description}>
   <Fragment slot="head">
     {
-      preloads.map((file) => (
-        <link rel="preload" href={file.url} as="font" type="font/woff2" crossorigin />
-      ))
+      preloads.map((url) => <link rel="preload" href={url} as="font" type={fontType(url)} crossorigin />)
     }
     <script is:inline>
       // Before the first paint: with JavaScript, Figura 1 shows only the chosen crop and its

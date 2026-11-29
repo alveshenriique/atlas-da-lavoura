@@ -220,10 +220,33 @@ test.describe("the municipality page does not shift when its script runs", () =>
     expect(await layoutShift(page, PHONE)).toBeLessThan(0.005);
   });
 
+  // The fonts take part too: one discovered only through the stylesheet arrives after the first
+  // paint, and its swap moves the page (0.005 with the CI runner's fallback fonts, when the sans
+  // bold of Tabela 1 was not preloaded). Whatever the machine's fallback fonts, every font the
+  // page loads must be preloaded.
+  test("every font the page loads is preloaded", async ({ page }) => {
+    await page.setViewportSize(COMPUTER);
+    await page.goto(HEAVIEST);
+    await page.evaluate(() => document.fonts.ready);
+    const { loaded, preloaded } = await page.evaluate(() => ({
+      loaded: performance
+        .getEntriesByType("resource")
+        .map((entry) => new URL(entry.name).pathname)
+        .filter((path) => path.startsWith("/fonts/")),
+      preloaded: [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].map(
+        (link) => new URL(link.href).pathname,
+      ),
+    }));
+    expect(loaded.length).toBeGreaterThan(0);
+    expect(loaded.filter((path) => !preloaded.includes(path))).toEqual([]);
+  });
+
   test("without the class set before the first paint, the shift is caught (negative case)", async ({ browser }) => {
     // A page of its own: the stripped inline script is outside the CSP's hashes, harmlessly.
+    // The script's own shift is about 0.05 (0.0498 with every font preloaded; before, the swap of
+    // the late fonts added to it); five times the limit is enough to show the test sees it.
     const page = await browser.newPage();
-    expect(await layoutShift(page, COMPUTER, true)).toBeGreaterThan(0.05);
+    expect(await layoutShift(page, COMPUTER, true)).toBeGreaterThan(0.025);
     await page.close();
   });
 });
