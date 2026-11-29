@@ -29,7 +29,7 @@ Nas **88 safras estaduais** de soja (a soja de uma UF num ano) com seca na flora
 - **Volumes:** 5,1 milhões de linhas da PAM e 93,6 milhões de linhas de clima (município × dia, de 1980 a 2025), agregadas a partir de 24 GB de NetCDF.
 - **Ingestão e carga** em Python, idempotentes, para Parquet e para o PostgreSQL (com `COPY` e uma tabela particionada por ano).
 - **dbt:** staging, intermediate e um modelo dimensional com marts analíticos (decomposição área × produtividade, concentração, fronteira da soja, bienalidade do café, associação clima × rendimento), com 188 testes de dados.
-- **BigQuery em produção**, no modo sandbox (custo zero, sem conta de faturamento), com o mesmo SQL do Postgres.
+- **BigQuery em produção**, com o mesmo SQL do Postgres.
 - **Validação externa:** 19.237 células conferidas com os totais oficiais do IBGE (todas batem, exceto 53 diferenças documentadas uma a uma, em que o próprio IBGE publica um total diferente da soma dos seus municípios), a série da Conab como segunda fonte e uma análise de sensibilidade das escolhas de método.
 - **Camada de servir dados:** arquivos pequenos e pré-agregados (JSON e malha em TopoJSON), validados por JSON Schema, conciliados com os marts e publicados como um pacote versionado e conferido por hash.
 

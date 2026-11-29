@@ -118,7 +118,7 @@ def export(args: argparse.Namespace) -> int:
         if args.dry_run:
             if args.target != "bigquery":
                 raise SystemExit(
-                    "--dry-run only applies to BigQuery (Postgres has no query billing)"
+                    "--dry-run only applies to BigQuery (Postgres has no bytes-processed estimate)"
                 )
             dry_run(wh)
             return 0
