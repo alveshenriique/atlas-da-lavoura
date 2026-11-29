@@ -20,7 +20,7 @@
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.9 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 153600 }],
-            "resource-summary:total:size": ["error", { "maxNumericValue": 358400 }]
+            "resource-summary:total:size": ["error", { "maxNumericValue": 354220 }]
           }
         },
         {
@@ -29,7 +29,7 @@
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.9 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 163840 }],
-            "resource-summary:total:size": ["error", { "maxNumericValue": 716800 }]
+            "resource-summary:total:size": ["error", { "maxNumericValue": 753099 }]
           }
         },
         {
@@ -38,7 +38,7 @@
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.9 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 133120 }],
-            "resource-summary:total:size": ["error", { "maxNumericValue": 327680 }]
+            "resource-summary:total:size": ["error", { "maxNumericValue": 326179 }]
           }
         },
         {
@@ -47,7 +47,7 @@
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.9 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 30720 }],
-            "resource-summary:total:size": ["error", { "maxNumericValue": 122880 }]
+            "resource-summary:total:size": ["error", { "maxNumericValue": 122195 }]
           }
         },
         {
@@ -56,7 +56,7 @@
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.9 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 133120 }],
-            "resource-summary:total:size": ["error", { "maxNumericValue": 327680 }]
+            "resource-summary:total:size": ["error", { "maxNumericValue": 323986 }]
           }
         }
       ]

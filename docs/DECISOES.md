@@ -1162,7 +1162,7 @@ Esta seção põe em prática a opção C da seção anterior.
 
 A economia depende do protocolo. Em HTTP/2, a Cloudflare comprime os cabeçalhos repetidos na mesma conexão (HPACK), e cada resposta de arquivo custava cerca de 350 bytes além do corpo. Em HTTP/3, cada uma custava cerca de 1,3 KB, porque os cabeçalhos não se repetiam de forma compacta.
 
-**Orçamento medido no ar.** A verificação depois de cada deploy (`scripts/verify-site.mjs`) passou a medir a transferência real das quatro páginas principais. Ela usa um navegador sem cache, com os cabeçalhos e a compressão que a Cloudflare escolhe, até a rede ficar parada; no Explorar, depois de o mapa ser desenhado. O resultado é comparado com os orçamentos do `lighthouserc.desktop.json`, que continua a fonte única (`scripts/budgets.mjs`). No começo, uma página acima do orçamento gerava só um aviso, porque o Explorar estava cerca de 2 a 4% acima no ar, e o plano era passar a reprovar depois do ciclo de dados com a matriz por ano. A regra de compressão (abaixo) trouxe o Explorar para 95,6% do orçamento. Desde 2026-11-21, uma regra cumprida passa a ser exigida: `BUDGET_WARNS_ONLY` é `false`, e uma página acima do orçamento reprova a verificação. A folga do Explorar continua pequena até a matriz por ano.
+**Orçamento medido no ar.** A verificação depois de cada deploy (`scripts/verify-site.mjs`) passou a medir a transferência real das quatro páginas principais. Ela usa um navegador sem cache, com os cabeçalhos e a compressão que a Cloudflare escolhe, até a rede ficar parada; no Explorar, depois de o mapa ser desenhado. O resultado é comparado com os orçamentos de `scripts/budgets.mjs`, a fonte única (desde 2026-11-29, o `lighthouserc.desktop.json` tem os limites locais calibrados por eles; veja "Limites locais calibrados pelo ar"). No começo, uma página acima do orçamento gerava só um aviso, porque o Explorar estava cerca de 2 a 4% acima no ar, e o plano era passar a reprovar depois do ciclo de dados com a matriz por ano. A regra de compressão (abaixo) trouxe o Explorar para 95,6% do orçamento. Desde 2026-11-21, uma regra cumprida passa a ser exigida: `BUDGET_WARNS_ONLY` é `false`, e uma página acima do orçamento reprova a verificação. A folga do Explorar continua pequena até a matriz por ano.
 
 **Orçamento local e no ar: a diferença fica documentada.** O Lighthouse local serve o build com o próprio servidor, com gzip e sem o `_headers`. O visitante recebe outra compressão, escolhida pela Cloudflare conforme o navegador, e cabeçalhos maiores. Reproduzir isso localmente exigiria imitar a compressão da Cloudflare, que não é documentada (nem os níveis, nem a ordem dos algoritmos para respostas de um Worker), e o número local pareceria mais exato do que é. Por isso o Lighthouse local continua como uma aproximação rápida, que reprova o PR antes do merge, e a medição no ar é a referência. Em 2026-11-20, antes desta mudança, o Explorar transferia 715.778 bytes no Lighthouse local e 734.355 no ar (+2,6%); as outras páginas, de 0,8% a 3,1% a mais no ar.
 
@@ -1171,6 +1171,27 @@ A economia depende do protocolo. Em HTTP/2, a Cloudflare comprime os cabeçalhos
 A regra "Preferir gzip" foi criada no painel em 2026-11-21: tipos de conteúdo padrão (Default Content Types), compressão Custom só com gzip. Ela vale só para os tipos padrão para não recomprimir fontes e imagens, que já vêm comprimidas. O teste no ar confirmou que a regra vale para o Worker. Com cabeçalhos de navegador, o HTML, o JavaScript, o CSS e os dados (todos os 601 arquivos do pacote são JSON, um tipo padrão) passaram de zstd para gzip, e as fontes WOFF/WOFF2 e o PNG continuaram sem compressão. Só com gzip na lista, um navegador que não aceite gzip receberia a resposta sem compressão, o que nenhum navegador atual faz.
 
 Medido pela verificação (navegador sem cache), a regra levou o Explorar de 734.355 para 685.529 bytes (−48.826, 95,6% do orçamento) e a Análise de 138.176 para 136.828. O Municípios foi de 68.908 para 68.564, e o Método de 70.852 para 70.499. A economia dos cabeçalhos de documento só é medida depois do deploy desta mudança.
+
+
+## Limites locais calibrados pelo ar (fase 12)
+
+Pedido do usuário (2026-11-29). O orçamento de cada página vale para o site no ar, medido pela verificação depois do deploy, que é a referência e o erro que conta. Até aqui, o Lighthouse local, que roda no CI de cada PR, comparava a sua própria medida com o mesmo número. Só que o servidor estático do Lighthouse comprime e responde de outro jeito que a Cloudflare, e o mesmo build transfere quantidades diferentes nos dois. O Explorar estava 874 bytes abaixo do limite local, e no ar estava 35 KB abaixo do mesmo orçamento: um PR que no ar caberia com folga podia ser reprovado no CI.
+
+**A conta.** Medido em 2026-11-29 sobre o mesmo conteúdo, a `main` em `baf14a9`: no ar, pela verificação (navegador sem cache, gzip da Cloudflare); no local, pelo `lhci collect` (perfil de computador, mediana de 3 execuções, `resource-summary:total`).
+
+| Página | Local (bytes) | No ar (bytes) | No ar ÷ local | Orçamento no ar | Limite local |
+|---|---:|---:|---:|---:|---:|
+| `/` | 133.073 | 134.644 | 1,0118 | 358.400 | 354.220 |
+| `/explorar/` | 715.744 | 681.279 | 0,9518 | 716.800 | 753.099 |
+| `/municipios/` | 98.650 | 99.103 | 1,0046 | 327.680 | 326.179 |
+| `/metodo/` | 114.887 | 115.532 | 1,0056 | 122.880 | 122.195 |
+| `/municipio/3155504/` | 139.429 | 141.016 | 1,0114 | 327.680 | 323.986 |
+
+O limite local é o orçamento dividido pela razão (arredondado para baixo): é a medida local que corresponde ao orçamento no ar. A razão não é a mesma em todas as páginas, por isso a calibração é por página, e não um fator único. O Explorar é feito quase todo de JSON e TopoJSON, que o gzip da Cloudflare comprime cerca de 5% melhor; nele o limite local sobe 36 KB. Nas outras páginas, feitas de HTML e fontes (enviadas como estão), a resposta no ar é um pouco mais pesada, de 90 a 160 bytes por resposta; nelas o limite local fica um pouco abaixo do orçamento. Um fator único, o do Explorar, deixaria passar no CI páginas que no ar estourariam.
+
+**Onde está.** `scripts/budgets.mjs` guarda o orçamento e a razão de cada página (`budgetFor` para a verificação no ar, `localLimitFor` para o local). O `lighthouserc.desktop.json` continua um JSON estático, com os limites locais. Um teste (`tests/budgets.test.ts`) reprova se os dois divergirem. A verificação no ar segue comparando com o orçamento, sem razão nenhuma.
+
+**Limites.** A razão depende da mistura de cada página. Quando ela mudar, como na matriz por ano do Explorar, a razão precisa ser medida de novo. Se ela mudar sem nova medida, o CI pode aprovar algo que a verificação depois do deploy reprova, e é para isso que essa verificação continua sendo o erro que vale. Os limites de JavaScript (`resource-summary:script:size`) não mudaram.
 
 ## Produto web: página Município (fase 12)
 

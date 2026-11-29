@@ -19,9 +19,9 @@
 //   violation or page error;
 // - the real transfer of the four main pages and of the heaviest municipality page, as a
 //   browser without cache receives it (compression chosen by Cloudflare, headers
-//   included), is compared with the budgets of
-//   lighthouserc.desktop.json; a page over its budget fails the verification
-//   (docs/DECISOES.md, "Entrega e orçamento medido no ar");
+//   included), is compared with the budgets of scripts/budgets.mjs; a page over its budget
+//   fails the verification (docs/DECISOES.md, "Entrega e orçamento medido no ar" and
+//   "Limites locais calibrados pelo ar"); this is the budget that counts;
 // - the dbt docs answer over HTTPS (--docs).
 // Exits 1 when any check fails (warnings do not); writes a summary to $GITHUB_STEP_SUMMARY
 // when it exists.
