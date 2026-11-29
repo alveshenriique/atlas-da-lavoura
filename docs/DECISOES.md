@@ -1356,3 +1356,11 @@ Não são fios de bloco, e ficam: o contorno do botão "Mostrar as 16 UFs" (uma 
 - **O cabeçalho do site** (nome à esquerda, menu à direita, faixa superior com as fontes à direita) é navegação, igual em todas as páginas, e não conteúdo da página.
 
 **Teste.** Pela estratégia de testes, a gramática é escolha de design e fica garantida por revisão visual, com prints. Os testes de posição com propósito de produto continuam: o 73% na primeira tela no computador, o mapa do Explorar e os números ao lado dos títulos. A auditoria desta rodada mediu, a 1.440 px, a coluna de início e de fim de cada bloco de cada página.
+
+## Google Search Console (fase 12)
+
+O site foi cadastrado no Google Search Console em 2026-11-29, para que o Google o encontre e para acompanhar a indexação.
+
+**Propriedade de domínio, verificada por um registro TXT criado à mão.** A propriedade é do domínio inteiro (`atlasdalavoura.com.br`, com os subdomínios e os dois protocolos), e não de um endereço só. O Google oferece a verificação automática pela Cloudflare, que pede para o Google acessar a conta da Cloudflare e criar o registro sozinho. Ela foi descartada: daria a um terceiro acesso à conta que publica o site e guarda o DNS. No lugar, o registro TXT que o Google indica foi criado à mão na zona da Cloudflare, e o Google o conferiu. O registro precisa ficar na zona: sem ele, a propriedade deixa de estar verificada.
+
+**Sitemap.** O `sitemap.xml` (gerado no build a partir de `src/lib/site-pages.ts` e do índice dos municípios) foi enviado e processado em 2026-11-29, com 5.602 páginas: as quatro páginas principais (Análise, Explorar, Municípios e Método), as 27 listas por estado e as 5.571 fichas de município. O `robots.txt` aponta para ele, e a verificação depois de cada deploy confere o `robots.txt` byte a byte (veja "Publicação do site").
