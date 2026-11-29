@@ -171,7 +171,7 @@ O que o projeto precisa foi testado na prática, num dataset descartável: load 
 
 **Trava de segurança.** Toda escrita no BigQuery passa por uma confirmação explícita. O `load-raw --target bigquery` e o `bq-dbt build` mostram antes a estimativa do que vão gravar, em bytes lógicos pelas regras do BigQuery, ao lado do que o registro de cota diz que já foi usado. Só escrevem depois de um "yes" digitado ou da flag `--yes`. No dbt, um hook `on-run-start` recusa `run`, `build`, `seed` e `snapshot` num target BigQuery que não venha do `bq-dbt`; o dbt cria os datasets vazios antes do hook, o que não ocupa armazenamento. Depois de cada escrita, o tamanho lógico do que foi gravado é medido e acrescentado a `docs/bigquery_quota_log.csv`. Essa é a melhor medida disponível, porque o consumo da cota em si não é exposto.
 
-**Validação.** O primeiro ciclo foi feito com tabelas vazias: `load-raw --empty` e `bq-dbt build --empty` rodaram todo o SQL do projeto no BigQuery a custo zero de cota e acharam um erro de dialeto (um teste com `WHERE` sem `FROM`, que o Postgres aceita e o BigQuery não), corrigido com uma subconsulta de uma linha. Antes disso, o desenho do BigQuery foi montado num Postgres descartável com os dados completos, sem clima diário e com a fonte derivada: todos os testes passaram, e as tabelas ficaram idênticas às do banco de desenvolvimento, com diferenças só no último dígito de ponto flutuante. Depois do ciclo real, o script `scripts/compare_postgres_bigquery.py` comparou os dois bancos tabela a tabela, pela chave de cada uma: as 18 tabelas e views de modelos e os 7 seeds têm as mesmas contagens; produção e área são idênticas, inclusive nos totais do Brasil dos 184 pares de cultura e ano; texto, inteiros e booleanos, incluindo todas as classes de seca, calor e geada, são idênticos; os números de ponto flutuante diferem no máximo 7e-10 relativo, nas anomalias de rendimento perto de zero (rendimento ÷ tendência − 1), onde a diferença absoluta é da ordem de 1e-15. Todos os testes do dbt passam no BigQuery, com os mesmos três avisos esperados do Postgres.
+**Validação.** O primeiro ciclo foi feito com tabelas vazias: `load-raw --empty` e `bq-dbt build --empty` rodaram todo o SQL do projeto no BigQuery sem consumir cota de armazenamento e acharam um erro de dialeto (um teste com `WHERE` sem `FROM`, que o Postgres aceita e o BigQuery não), corrigido com uma subconsulta de uma linha. Antes disso, o desenho do BigQuery foi montado num Postgres descartável com os dados completos, sem clima diário e com a fonte derivada: todos os testes passaram, e as tabelas ficaram idênticas às do banco de desenvolvimento, com diferenças só no último dígito de ponto flutuante. Depois do ciclo real, o script `scripts/compare_postgres_bigquery.py` comparou os dois bancos tabela a tabela, pela chave de cada uma: as 18 tabelas e views de modelos e os 7 seeds têm as mesmas contagens; produção e área são idênticas, inclusive nos totais do Brasil dos 184 pares de cultura e ano; texto, inteiros e booleanos, incluindo todas as classes de seca, calor e geada, são idênticos; os números de ponto flutuante diferem no máximo 7e-10 relativo, nas anomalias de rendimento perto de zero (rendimento ÷ tendência − 1), onde a diferença absoluta é da ordem de 1e-15. Todos os testes do dbt passam no BigQuery, com os mesmos três avisos esperados do Postgres.
 
 ## Operação do BigQuery: recarga e consumo de cota
 
@@ -202,7 +202,7 @@ Quando as tabelas expiram, o manifesto expira junto, e a próxima carga recarreg
 | 2026-11-09 | `dbt build` completo | 360,6 MiB | 1.177,4 MiB | 9.062,6 MiB |
 
 Os ciclos do projeto GCP anterior, de 2026-11-06 a 2026-11-08, gravaram 1.350,8 MiB:
-- a validação com tabelas vazias, a custo zero;
+- a validação com tabelas vazias, sem consumo de cota;
 - a carga completa da raw, 816,8 MiB;
 - o `dbt build` completo, 369,3 MiB;
 - o rebuild de 10 modelos com as razões em ponto flutuante, 163,8 MiB;
@@ -271,7 +271,7 @@ Como a versão chega ao site:
 
 Alternativas descartadas:
 - **Versionar os arquivos no Git:** cerca de 63 MB sem compressão por versão, quase tudo reescrito a cada atualização da PAM, com diffs ilegíveis.
-- **Git LFS:** a cota grátis de banda, de 1 GiB por mês, acabaria com os downloads do CI.
+- **Git LFS:** a cota de banda, de 1 GiB por mês, acabaria com os downloads do CI.
 - **Gerar no deploy:** o CI não acessa o BigQuery, e no Postgres do CI só existe a amostra.
 
 
@@ -381,12 +381,11 @@ quando o TypeScript 7.1 for estável e o `@astrojs/ts-content-mapper` deixar de 
 experimental: aí a checagem migra para ele e a regra sai do `.github/dependabot.yml`.
 
 **Hospedagem (decidido; configuração na etapa de publicação):** o site vai para a
-Cloudflare (Workers static assets), que no plano gratuito, sem cartão, serve estáticos
-sem limite de banda e aceita cabeçalhos de segurança via `_headers`; o GitHub Pages não
-tem cabeçalhos customizados e só permite um site por repositório, então o dbt docs
-permanece nele e passará a `docs.atlasdalavoura.com.br` quando o DNS do domínio estiver
-na Cloudflare (o registro.br não tem ALIAS/ANAME no apex, então os nameservers serão
-delegados ao DNS gratuito da Cloudflare).
+Cloudflare (Workers static assets), que serve estáticos sem limite de banda e aceita
+cabeçalhos de segurança via `_headers`; o GitHub Pages não tem cabeçalhos customizados
+e só permite um site por repositório, então o dbt docs permanece nele e passará a
+`docs.atlasdalavoura.com.br` quando o DNS do domínio estiver na Cloudflare (o registro.br
+não tem ALIAS/ANAME no apex, então os nameservers serão delegados ao DNS da Cloudflare).
 
 ## Produto web: página Análise (fase 12, etapa 3)
 
@@ -892,9 +891,9 @@ as diretivas mais específicas e ignoram essa linha.
 
 **Hospedagem e deploy.** O site é um Worker da Cloudflare só com arquivos estáticos, sem
 código próprio (`web/wrangler.jsonc`): cada resposta é um arquivo de `dist/` com os
-cabeçalhos de `dist/_headers`, e as requisições a arquivos estáticos são gratuitas e sem
-limite no plano Free (o limite de 20.000 arquivos por versão está longe: são 6.195). O deploy
-é um job do `site.yml` que roda em push na `main`, depois do job `site`, e publica o
+cabeçalhos de `dist/_headers`, e as requisições a arquivos estáticos não contam no limite
+de requisições dos Workers (o limite de 20.000 arquivos por versão está longe: são 6.195).
+O deploy é um job do `site.yml` que roda em push na `main`, depois do job `site`, e publica o
 artefato que esse job acabou de construir e testar (os mesmos bytes, não um build novo). O CI
 de Python e dbt não entra na dependência: a regra da `main` já exige os três checks verdes no
 PR, e esperar outro workflow com `workflow_run` complicaria sem ganho. Um deploy por vez
@@ -1356,3 +1355,11 @@ Não são fios de bloco, e ficam: o contorno do botão "Mostrar as 16 UFs" (uma 
 - **O cabeçalho do site** (nome à esquerda, menu à direita, faixa superior com as fontes à direita) é navegação, igual em todas as páginas, e não conteúdo da página.
 
 **Teste.** Pela estratégia de testes, a gramática é escolha de design e fica garantida por revisão visual, com prints. Os testes de posição com propósito de produto continuam: o 73% na primeira tela no computador, o mapa do Explorar e os números ao lado dos títulos. A auditoria desta rodada mediu, a 1.440 px, a coluna de início e de fim de cada bloco de cada página.
+
+## Google Search Console (fase 12)
+
+O site foi cadastrado no Google Search Console em 2026-11-29, para que o Google o encontre e para acompanhar a indexação.
+
+**Propriedade de domínio, verificada por um registro TXT criado à mão.** A propriedade é do domínio inteiro (`atlasdalavoura.com.br`, com os subdomínios e os dois protocolos), e não de um endereço só. O Google oferece a verificação automática pela Cloudflare, que pede para o Google acessar a conta da Cloudflare e criar o registro sozinho. Ela foi descartada: daria a um terceiro acesso à conta que publica o site e guarda o DNS. No lugar, o registro TXT que o Google indica foi criado à mão na zona da Cloudflare, e o Google o conferiu. O registro precisa ficar na zona: sem ele, a propriedade deixa de estar verificada.
+
+**Sitemap.** O `sitemap.xml` (gerado no build a partir de `src/lib/site-pages.ts` e do índice dos municípios) foi enviado e processado em 2026-11-29, com 5.602 páginas: as quatro páginas principais (Análise, Explorar, Municípios e Método), as 27 listas por estado e as 5.571 fichas de município. O `robots.txt` aponta para ele, e a verificação depois de cada deploy confere o `robots.txt` byte a byte (veja "Publicação do site").

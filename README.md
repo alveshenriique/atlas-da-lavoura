@@ -1,11 +1,48 @@
 # Atlas da Lavoura
 
+A produção de soja, milho e café de cada um dos 5.571 municípios do Brasil, de 1974 a 2025, cruzada com o clima de cada dia: um pipeline de dados de ponta a ponta, das APIs públicas a um site aberto.
+
+**[atlasdalavoura.com.br](https://atlasdalavoura.com.br)** · [Documentação dos modelos (dbt docs)](https://docs.atlasdalavoura.com.br/)
+
 [![CI](https://github.com/alveshenriique/atlas-da-lavoura/actions/workflows/ci.yml/badge.svg)](https://github.com/alveshenriique/atlas-da-lavoura/actions/workflows/ci.yml)
-[![Documentação do dbt](https://img.shields.io/badge/dbt%20docs-GitHub%20Pages-0a7bbd)](https://docs.atlasdalavoura.com.br/)
+[![Site](https://github.com/alveshenriique/atlas-da-lavoura/actions/workflows/site.yml/badge.svg)](https://github.com/alveshenriique/atlas-da-lavoura/actions/workflows/site.yml)
 
-**Site:** [atlasdalavoura.com.br](https://atlasdalavoura.com.br)
+<a href="https://atlasdalavoura.com.br/explorar/">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/site_explorar_dark.png">
+  <img alt="A página Explorar do Atlas da Lavoura: o mapa dos municípios com círculos proporcionais à produção de soja em 2025, concentrados no Centro-Oeste, e ao lado o total do Brasil (165,3 milhões de toneladas), a série desde 1974 e o ranking dos estados, com Mato Grosso em primeiro." src="docs/img/site_explorar_light.png">
+</picture>
+</a>
 
-Pipeline de engenharia de dados que cruza a produção agrícola municipal do IBGE (soja, milho e café, 1974–2025) com o IPCA do Banco Central e com o clima diário em grade do BR-DWGD, para responder de onde veio o crescimento da produção, como a fronteira agrícola migrou, quanto a produção se concentra e como anos de seca e calor se associam a quedas de rendimento.
+## O achado
+
+<!-- finding:start -->
+Nas **88 safras estaduais** de soja (a soja de uma UF num ano) com seca na floração e no enchimento dos grãos, de 1991 a 2025, **73%** ficaram abaixo da tendência de rendimento, contra **43%** de todas as 537. Em **197 das 217** regiões imediatas produtoras, a correlação entre o balanço hídrico e o rendimento é positiva: mais água na floração, rendimento maior.
+
+É uma associação, não uma causa: preço, pragas e tecnologia também entram no rendimento.
+<!-- finding:end -->
+
+## O que o projeto tem
+
+**Pipeline de dados**
+- **Fontes públicas:** a Produção Agrícola Municipal do IBGE (API SIDRA), a divisão territorial e a malha dos municípios do IBGE, o IPCA do Banco Central, o clima diário em grade do BR-DWGD e o calendário e a série de safras da Conab.
+- **Volumes:** 5,1 milhões de linhas da PAM e 93,6 milhões de linhas de clima (município × dia, de 1980 a 2025), agregadas a partir de 24 GB de NetCDF.
+- **Ingestão e carga** em Python, idempotentes, para Parquet e para o PostgreSQL (com `COPY` e uma tabela particionada por ano).
+- **dbt:** staging, intermediate e um modelo dimensional com marts analíticos (decomposição área × produtividade, concentração, fronteira da soja, bienalidade do café, associação clima × rendimento), com 188 testes de dados.
+- **BigQuery em produção**, com o mesmo SQL do Postgres.
+- **Validação externa:** 19.237 células conferidas com os totais oficiais do IBGE (todas batem, exceto 53 diferenças documentadas uma a uma, em que o próprio IBGE publica um total diferente da soma dos seus municípios), a série da Conab como segunda fonte e uma análise de sensibilidade das escolhas de método.
+- **Camada de servir dados:** arquivos pequenos e pré-agregados (JSON e malha em TopoJSON), validados por JSON Schema, conciliados com os marts e publicados como um pacote versionado e conferido por hash.
+
+**Site**
+- **Páginas:** a Análise (a história e o achado), o Explorar (o mapa dos municípios, com linha do tempo, filtros de cultura, medida e ano, e a mesma visão em tabela), uma ficha para cada um dos 5.571 municípios, as listas por estado e o Método.
+- **Mapa** desenhado em canvas a partir de uma malha simplificada e validada (sem frestas nem sobreposições entre vizinhos), com círculos proporcionais para os totais e classes para o rendimento.
+- **Números com procedência:** cada número impresso cita o arquivo do pacote de onde veio, e um teste confere que a página mostra exatamente o que o arquivo diz.
+- **Desempenho:** orçamento de transferência por página, medido também no site no ar depois de cada deploy; nota 1,00 no Lighthouse no computador.
+- **Acessibilidade:** zero violações WCAG 2.1 A/AA (axe) nos temas claro e escuro, navegação por teclado, a tabela como alternativa ao mapa e respeito ao movimento reduzido.
+- **Segurança:** Content-Security-Policy sem `unsafe-inline` para scripts, HSTS de um ano e DNSSEC no domínio.
+- **Deploy:** a cada merge na `main`, na Cloudflare, com prévia por pull request e verificação automática do site publicado (cabeçalhos, certificados, scripts, orçamentos).
+
+## Resultados
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/soybean_yield_anomaly_rs_dark.png">
@@ -14,61 +51,72 @@ Pipeline de engenharia de dados que cruza a produção agrícola municipal do IB
 
 <sub>[Paleta baseada no guia visual do IPCC e testada para daltonismo](docs/DECISOES.md#identidade-visual)</sub>
 
-## Status
-
-Concluído:
-
-1. Repositório, PostgreSQL 18 em Docker, projeto Python com uv.
-2. Ingestão da PAM (SIDRA 5457), das Localidades do IBGE e do IPCA (BCB) para Parquet.
-3. Carga da camada raw no Postgres com `COPY`, idempotente, uma transação por arquivo.
-4. dbt: staging, intermediate e marts (modelo dimensional e marts analíticos).
-5. Testes de dados e CI no GitHub Actions, com uma amostra real de 7 municípios.
-6. Clima: BR-DWGD agregado por município (93,6 milhões de linhas município × dia), janelas fenológicas, anomalias e associação clima × rendimento.
-7. Auditoria: validação externa contra os totais do IBGE e a série da Conab, análise de sensibilidade e correções.
-8. SQL portável (Postgres e BigQuery no mesmo código dbt).
-9. BigQuery em produção (região `southamerica-east1`, modo sandbox): sobem os dados e os modelos derivados, sem o clima diário, e os dois bancos foram validados tabela a tabela.
-10. Camada de servir dados: views `serve_*` e o comando `export-serving` geram os arquivos do site (JSON pré-agregado e malha simplificada em TopoJSON), validados por JSON Schema e conciliados com os marts; o pacote de cada versão vai para um release do GitHub ([contrato dos dados](docs/CONTRATO_DE_DADOS.md)).
-11. Produto web, em andamento ([web/](web/README.md)): site estático em Astro e React, publicado na Cloudflare em [atlasdalavoura.com.br](https://atlasdalavoura.com.br) a cada merge na `main`, com prévia por PR, Content-Security-Policy sem `unsafe-inline` para scripts e verificação automática do site no ar. Prontas: Análise e Explorar. Municípios e Método estão em construção, com aviso na própria página.
-
-Próximos passos: as páginas Município e Método, a segunda parte da Análise e o próximo ciclo de dados.
+O gráfico e o achado acima são gerados por `scripts/make_readme_chart.py` a partir da mesma view que alimenta o site. A análise de sensibilidade e as limitações estão em [docs/VALIDACAO.md](docs/VALIDACAO.md). Os demais resultados (área × produtividade, fronteira agrícola, concentração e bienalidade do café) estão em [docs/METODOLOGIA.md](docs/METODOLOGIA.md#resultados-área-fronteira-concentração-e-café).
 
 ## Arquitetura
 
 ```mermaid
-flowchart LR
-    subgraph fontes [Fontes]
+flowchart TB
+    subgraph fontes [Fontes públicas]
+        direction LR
         sidra[IBGE SIDRA 5457<br>Produção Agrícola Municipal]
         loc[IBGE Localidades<br>e malha municipal]
         sgs[Banco Central SGS 433<br>IPCA]
-        dwgd[BR-DWGD v3.2.4<br>clima diário em grade NetCDF]
+        dwgd[BR-DWGD v3.2.4<br>clima diário em grade]
+        conab[Conab<br>calendário e safras]
     end
-    ing[Ingestão em Python<br>ingest-pam, ingest-localities,<br>ingest-ipca, ingest-brdwgd]
-    raw[(Parquet<br>data/raw)]
+    ing[Ingestão em Python] --> raw[(Parquet<br>camada raw)]
+    sidra & loc & sgs & dwgd & conab --> ing
     subgraph local [Desenvolvimento e CI]
-        pg[(PostgreSQL<br>com o clima diário)]
-        dbtpg[dbt<br>staging, intermediate, marts]
+        pg[(PostgreSQL<br>com o clima diário)] --> dbtpg[dbt<br>staging, intermediate, marts]
     end
     subgraph producao [Produção]
-        bq[(BigQuery<br>sem o clima diário)]
-        dbtbq["dbt --target prod<br>os mesmos modelos"]
+        bq[(BigQuery sandbox<br>sem o clima diário)] --> dbtbq[dbt<br>os mesmos modelos]
     end
-    sidra & loc & sgs & dwgd --> ing --> raw
-    raw -->|"load-raw, COPY"| pg --> dbtpg
-    dbtpg -->|export-window-indicators| raw
-    raw -->|"load-raw --target bigquery"| bq --> dbtbq
-    dbtpg --> docs[dbt docs<br>GitHub Pages]
-    dbtbq --> serve["views serve_*<br>export-serving"]
-    serve -->|JSON e TopoJSON| rel[(release do GitHub<br>pacote de dados)]
-    rel --> site[produto web<br>próxima fase]
+    raw -->|COPY| pg
+    dbtpg -->|indicadores climáticos por janela| raw
+    raw -->|load jobs| bq
+    dbtpg --> docs[dbt docs<br>docs.atlasdalavoura.com.br]
+    subgraph web [Site]
+        serve[camada de servir<br>JSON e TopoJSON] --> rel[(pacote de dados<br>release do GitHub)]
+        rel -->|sha256 conferido| build[build do site<br>Astro e React]
+        build --> cf[Cloudflare<br>atlasdalavoura.com.br]
+        cf --> verify[verificação<br>do site no ar]
+    end
+    dbtbq --> serve
 ```
 
-Cada camada é idempotente: reexecutar a ingestão ou a carga não duplica dados. O clima passa por uma agregação espacial (média das células da grade dentro de cada município) antes de entrar na raw, e o Postgres o guarda numa tabela particionada por ano. O CI roda o pipeline inteiro, da carga ao último teste do dbt, sobre a amostra versionada em `tests/fixtures/raw/`. Em produção, o BigQuery recebe tudo menos o clima diário: os indicadores climáticos por janela, calculados no Postgres, sobem como uma fonte derivada, e o dbt constrói ali os mesmos modelos. O site não vai consultar o warehouse: a camada de servir dados gera, a partir dele, arquivos pequenos e pré-agregados, que vão para um release do GitHub e daí para a CDN (ver [BigQuery em produção](docs/DECISOES.md#bigquery-em-produção-sandbox-e-arquitetura-enxuta) e [Camada de servir dados](docs/DECISOES.md#camada-de-servir-dados-arquivos-estáticos-para-o-site)).
+O CI roda o pipeline inteiro, da carga ao último teste do dbt, sobre uma amostra real de 7 municípios versionada no repositório. Em produção, o BigQuery recebe tudo menos o clima diário: os indicadores climáticos por janela, calculados no Postgres, sobem como uma fonte derivada. O site nunca consulta o warehouse: ele lê arquivos estáticos, gerados a partir dele, servidos pela CDN. Os detalhes estão em [BigQuery em produção](docs/DECISOES.md#bigquery-em-produção-sandbox-e-arquitetura-enxuta), [Camada de servir dados](docs/DECISOES.md#camada-de-servir-dados-arquivos-estáticos-para-o-site) e [Publicação do site](docs/DECISOES.md#publicação-do-site-fase-12).
+
+## Stack
+
+| Parte | Ferramentas |
+|---|---|
+| Ingestão e carga | Python 3.12, uv, httpx, pyarrow, xarray e netCDF4, shapely, psycopg 3 |
+| Banco local e CI | PostgreSQL 18 em Docker |
+| Transformação e testes | dbt-core, dbt-postgres, dbt-bigquery, dbt_utils |
+| Warehouse de produção | Google BigQuery (sandbox) |
+| Camada de servir dados | Python, JSON Schema, TopoJSON próprio |
+| Site | Astro 7, React 19, TypeScript, d3 (escalas e projeção), canvas 2D |
+| Qualidade | ruff, pytest, Vitest, Playwright, axe, Lighthouse CI |
+| CI e deploy | GitHub Actions, Cloudflare Workers (static assets), GitHub Pages (dbt docs) |
+| Identidade visual | paletas do IPCC AR6 testadas para daltonismo, IBM Plex Sans, Serif e Mono |
+
+## Status
+
+**Concluído.** O pipeline está em produção, e o site está no ar com as quatro páginas: Análise, Explorar, fichas dos municípios e Método.
+
+Melhorias futuras:
+- a segunda parte da Análise;
+- o próximo ciclo de dados: a matriz do Explorar por ano (a visão padrão baixaria só o ano que mostra), a data de coleta de cada fonte, os totais por estado junto das matrizes e a área mínima do rendimento no catálogo;
+- a lista de acabamento do site, com a revisão da paleta;
+- fora do escopo atual: uma atualização agendada no GitHub Actions, com Workload Identity Federation; o milho por safra (1ª e 2ª safra, tabela SIDRA 839), para cruzá-lo com o clima; um painel no Power BI.
 
 ## Como rodar
 
 Pré-requisitos: Git, Docker com Compose e [uv](https://docs.astral.sh/uv/). Testado em Ubuntu 24.04.
 
-### Caminho rápido: amostra de 7 municípios (alguns minutos)
+### Pipeline, com a amostra de 7 municípios (alguns minutos)
 
 Usa os mesmos arquivos que o CI. Não acessa nenhuma API.
 
@@ -84,44 +132,51 @@ uv run --env-file ../.env dbt deps
 uv run --env-file ../.env dbt build
 ```
 
-O `dbt build` termina com todos os testes passando e 1 aviso esperado (um rendimento de 1998 publicado como zero pelo IBGE em Areias-SP). Com a amostra, os z-scores climáticos ficam nulos (a normal de 1991–2020 não existe nela) e os testes que comparam com os totais oficiais passam vazios; os números não têm significado analítico. Para navegar a documentação dos modelos localmente: `uv run --env-file ../.env dbt docs generate` e `uv run --env-file ../.env dbt docs serve`.
+O `dbt build` termina com todos os testes passando e 1 aviso esperado (um rendimento de 1998 publicado como zero pelo IBGE em Areias-SP). Com a amostra, os números não têm significado analítico. Para navegar a documentação dos modelos localmente: `uv run --env-file ../.env dbt docs generate` e `uv run --env-file ../.env dbt docs serve`. Para parar o banco: `docker compose down`.
 
-Para parar o banco: `docker compose down` (os dados ficam no volume; `docker compose down -v` apaga tudo).
+### Pipeline, com os dados reais
 
-### Caminho completo: dados reais
-
-Os mesmos passos iniciais (clone, `.env`, `docker compose up -d --wait`, `uv sync`) e depois as ingestões reais. Reserve cerca de 35 GB de disco (24 GB de NetCDF em `data/external/`, 1,3 GB de Parquet, 7 GB no Postgres) e de 1 a 2 horas:
+Os mesmos passos iniciais e depois as ingestões reais. Reserve cerca de 35 GB de disco e de 1 a 2 horas:
 
 ```bash
 uv run ingest-pam          # 184 requisições à API SIDRA, de 30 a 60 min
 uv run ingest-localities   # segundos
 uv run ingest-ipca         # segundos
 uv run ingest-brdwgd       # baixa 8,5 GB do BR-DWGD (cerca de 20 min) e agrega por município (cerca de 5 min)
-uv run load-raw            # cerca de 6 min (5,1 milhões de linhas da PAM e 93,6 milhões de clima)
+uv run load-raw            # cerca de 6 min
 cd dbt
 uv run --env-file ../.env dbt deps
 uv run --env-file ../.env dbt build   # cerca de 6 min; 3 avisos esperados
 ```
 
-Os 3 avisos são conhecidos e documentados: os 28 rendimentos de 1998 publicados como zero, as 30 UF-safras em que a PAM e a Conab divergem em mais de 10% e os 2 eventos climáticos do MATOPIBA em 2016 que não acionam a classe de déficit na janela crítica. Reexecutar qualquer comando é seguro: partições já baixadas são puladas (os 2 anos mais recentes da PAM são sempre rebaixados), arquivos já carregados são pulados e o dbt reconstrói as tabelas.
+Os 3 avisos são conhecidos e documentados em [docs/VALIDACAO.md](docs/VALIDACAO.md). Reexecutar qualquer comando é seguro: o que já foi baixado ou carregado é pulado. A publicação no BigQuery e a geração do pacote do site seguem o [procedimento de operação](docs/DECISOES.md#operação-do-bigquery-recarga-e-consumo-de-cota).
 
-## Principais resultados
+### Site
 
-Soja, com os dados completos ingeridos em setembro de 2026 e depois das correções da auditoria:
+Requer Node.js 24. Baixa o pacote de dados publicado (conferido por sha256), sem precisar do banco:
 
-- Nos **537 UF-anos** com normal climatológica e tendência de rendimento, a anomalia média de rendimento é de **−9%** nos anos de seca na floração e no enchimento, contra **+3%** nos demais.
-- **73%** dos anos de seca ficaram abaixo da tendência, contra **43%** dos anos em geral.
-- Em **197 das 217** regiões imediatas produtoras, a correlação entre o balanço hídrico e a anomalia de rendimento é positiva.
+```bash
+cd web
+npm ci
+npm run setup   # baixa e valida o pacote de dados
+npm run dev     # servidor de desenvolvimento
+```
 
-Esses números medem associação, não causalidade: preço, pragas, tecnologia e política também entram no rendimento e não estão no modelo. A análise de sensibilidade e as limitações estão em [docs/VALIDACAO.md](docs/VALIDACAO.md). Os demais resultados (área × produtividade, fronteira agrícola, concentração e bienalidade do café) estão em [docs/METODOLOGIA.md](docs/METODOLOGIA.md#resultados-área-fronteira-concentração-e-café).
+Os testes, o build e a publicação estão em [web/README.md](web/README.md).
 
 ## Documentação
 
-- [docs/DECISOES.md](docs/DECISOES.md): decisões de engenharia, com as alternativas descartadas (stack, camadas, idempotência, particionamento, CI, SQL portável, planejador do Postgres, BigQuery em produção, camada de servir dados), e o [procedimento de publicação no BigQuery](docs/DECISOES.md#operação-do-bigquery-recarga-e-consumo-de-cota).
-- [docs/METODOLOGIA.md](docs/METODOLOGIA.md): como os números são calculados (valores especiais da PAM, deflação, quebra de unidade do café, janelas, anomalias, pesos, limiares, limitações).
-- [docs/VALIDACAO.md](docs/VALIDACAO.md): validação externa contra o IBGE e a Conab, análise de sensibilidade, achados da auditoria e correções.
-- [docs/CONTRATO_DE_DADOS.md](docs/CONTRATO_DE_DADOS.md): os arquivos que o site lê, o significado de cada valor, as regras de validade garantidas nos dados e as regras para o site.
-- [Documentação dos modelos do dbt](https://docs.atlasdalavoura.com.br/): linhagem, descrição de cada tabela e coluna, testes. Publicada no GitHub Pages a cada merge na `main`.
-- O gráfico acima é gerado por `scripts/make_readme_chart.py` a partir dos marts e da view do achado principal, a mesma que alimenta o site.
+- [docs/DECISOES.md](docs/DECISOES.md): as decisões de engenharia e de produto, com as alternativas descartadas.
+- [docs/METODOLOGIA.md](docs/METODOLOGIA.md): como os números são calculados (valores especiais da PAM, deflação, quebra de unidade do café, janelas, anomalias, pesos e limitações).
+- [docs/VALIDACAO.md](docs/VALIDACAO.md): a validação externa contra o IBGE e a Conab, a análise de sensibilidade e as correções da auditoria.
+- [docs/CONTRATO_DE_DADOS.md](docs/CONTRATO_DE_DADOS.md): os arquivos que o site lê, o significado de cada valor e as regras de validade garantidas nos dados.
+- [Documentação dos modelos do dbt](https://docs.atlasdalavoura.com.br/): linhagem, descrição de cada tabela e coluna e os testes.
+- [SECURITY.md](SECURITY.md): como avisar uma falha de segurança de forma privada.
 
-Os dados climáticos são do BR-DWGD (Xavier, A. C., Scanlon, B. R., King, C. W., & Alves, A. I. (2022). New improved Brazilian daily weather gridded data (1961–2020). *International Journal of Climatology*, 42(16), 8390–8404. https://doi.org/10.1002/joc.7731).
+## Licença
+
+O código está sob a [licença MIT](LICENSE).
+
+Ela não vale para os dados. Os dados do IBGE, do Banco Central, da Conab e do BR-DWGD continuam sob os termos de cada fonte, o que inclui os recortes versionados aqui (seeds do dbt e amostras de teste) e o pacote de dados do site. A atribuição e as condições de uso de cada fonte estão na [página Método](https://atlasdalavoura.com.br/metodo/#fontes) e no [`catalog.json`](https://atlasdalavoura.com.br/data/2026.11.10/catalog.json) do pacote, gerado de [`sources.py`](src/atlas_da_lavoura/serving/sources.py). As fontes tipográficas IBM Plex seguem a SIL Open Font License 1.1, com o texto da licença junto dos arquivos.
+
+Quem usar os dados climáticos precisa citar o BR-DWGD: Xavier, A. C., Scanlon, B. R., King, C. W., & Alves, A. I. (2022). New improved Brazilian daily weather gridded data (1961–2020). *International Journal of Climatology*, 42(16), 8390–8404. https://doi.org/10.1002/joc.7731
