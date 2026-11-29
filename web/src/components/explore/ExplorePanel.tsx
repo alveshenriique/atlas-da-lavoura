@@ -174,8 +174,11 @@ export default function ExplorePanel(props: Props) {
 
   return (
     <aside className="explore__panel explore-panel" aria-label={`Painel: ${focusName}`}>
-      {/* The number of the territory apart from the rest: on a phone it comes right after the
-          title, and the series and the states after the map (explore.css). */}
+      {/* The number of the territory and its series, apart from the states: on a computer they
+          share the rows of the title and of the bar over the map (the series' axis on the bar's
+          rule); on a phone the number comes right after the title, and the series and the
+          states after the map (explore.css). */}
+      <div className="explore-panel__lead">
       <div className="explore-panel__head">
       <p className="explore-panel__kicker kicker">
         {focusName} · {props.seriesPhrase} ·{" "}
@@ -206,8 +209,6 @@ export default function ExplorePanel(props: Props) {
       </p>
       </div>
 
-      {/* Observed for the state files: on a phone the aside has no box of its own. */}
-      <div className="explore-panel__body" ref={rootRef}>
       <SeriesChart
         points={series}
         year={view.year}
@@ -221,7 +222,11 @@ export default function ExplorePanel(props: Props) {
         yearSrc={(year) => `${fileOf(view.series, "production_t")}#/years/${year - props.firstYear}|year`}
         fmt={fmt}
       />
+      </div>
 
+      {/* The states, beside the map. Observed for the state files: on a phone the aside has no
+          box of its own. */}
+      <div className="explore-panel__body" ref={rootRef}>
       <h2 className="explore-panel__title kicker">
         Estados em{" "}
         <span className="num" data-src={yearSrc}>
