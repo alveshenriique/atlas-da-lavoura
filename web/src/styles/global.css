@@ -250,6 +250,14 @@ ol ::marker {
   background: var(--color-band);
 }
 
+/* Rule 7 of the layout grammar: a rule starts a block and never ends one. The rows of a
+   table are separated by the rule under each, so the last row's goes: nothing closes a
+   table. (On a phone, the municipality page's table draws the rule on the row itself.) */
+tbody > tr:last-child > :is(td, th),
+tbody > tr:last-child {
+  border-bottom: 0;
+}
+
 /* --- Legends of charts and maps: a swatch and its label per item. --- */
 .legend {
   display: flex;
