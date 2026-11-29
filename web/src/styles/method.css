@@ -86,9 +86,10 @@
   list-style: decimal-leading-zero;
 }
 
+/* Each step's rule over it (rule 7: a rule starts a block, never ends it). */
 .step {
   padding-block: 0.9rem;
-  border-bottom: 1px solid var(--color-grid);
+  border-top: 1px solid var(--color-grid);
 }
 
 /* The grid sits inside the item, so the item stays a list item and keeps its marker. */

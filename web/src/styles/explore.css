@@ -6,8 +6,9 @@
    the source line sit under it, and the decomposition comes below. On a phone the order is:
    title, the panel's number, the controls, the tabs, the map, then the rest of the panel. */
 
-/* --- Layout. On a phone (and up to 64rem) one column, in the order above: the panel is
-   split into its number and its body (display: contents), each placed with `order`. --- */
+/* --- Layout. On a phone (and up to 64rem) one column, in the order above: the panel and its
+   lead are split (display: contents) into the number, the series and the states, each
+   placed with `order`. --- */
 .explore {
   display: flex;
   flex-direction: column;
@@ -18,7 +19,8 @@
   padding-block: clamp(1.5rem, 3vw, 2.5rem) 1.25rem;
 }
 
-.explore__panel {
+.explore__panel,
+.explore-panel__lead {
   display: contents;
 }
 
@@ -32,44 +34,103 @@
   min-width: 0;
 }
 
-.explore-panel__body {
+.explore-panel__lead .series-chart {
   order: 4;
-  margin-top: 2rem;
+  margin-top: 3.9rem;
 }
 
+.explore-panel__body {
+  order: 5;
+}
+
+/* On a computer the two columns share three rows of the grid, and with them three
+   horizontal guides (docs/DECISOES.md, "Gramática de layout"): the title and the panel's
+   label start on the same line (both trimmed to the top of their capitals); the rule of
+   the bar over the map and the axis of the series are one line (the bar sits at the
+   bottom of the second row, and the series ends on its axis, its years hanging below);
+   the map and the states start the third row. The left column sets the height of the
+   first two rows; the panel's number and series spread over them. */
 @media (min-width: 64rem) {
   .explore {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     column-gap: var(--gutter);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .explore__head {
     grid-column: 1 / span 8;
     grid-row: 1;
+    padding-top: 0;
   }
 
-  /* The panel from the top of the content, beside the title. */
+  .explore__title,
+  .explore-panel__kicker,
+  .explore-panel .explore-panel__title {
+    text-box: trim-start cap alphabetic;
+  }
+
+  .explore__map-column,
   .explore__panel {
-    display: block;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+
+  .explore__map-column {
+    grid-column: 1 / span 8;
+    grid-row: 2 / span 2;
+  }
+
+  .explore__toolbar {
+    align-self: end;
+  }
+
+  .explore__panel {
     grid-column: 9 / span 4;
+    grid-row: 1 / span 3;
+  }
+
+  .explore-panel__lead {
     grid-row: 1 / span 2;
-    align-self: start;
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* At least the room of the peak's label, which hangs 1.4rem over the plot. */
+    gap: 1.5rem;
   }
 
   .explore-panel__head {
     margin-bottom: 0;
   }
 
-  .explore-panel__body {
+  .explore-panel__lead .series-chart {
+    position: relative;
     margin-top: 0;
   }
 
-  .explore__map-column {
-    grid-column: 1 / span 8;
-    grid-row: 2;
+  /* Lower than on a phone, so the number and the series fit the height of the title and the
+     bar beside them, and no gap opens between the title and the bar. */
+  .explore-panel__lead .series-chart__plot,
+  .explore-panel__lead .series-chart--empty {
+    height: 4.75rem;
+  }
+
+  .series-chart__axis {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+  }
+
+  .explore-panel__body {
+    grid-row: 3;
+  }
+
+  /* The third guide is the closest it can be: the states start below the years of the
+     series' axis (about 1.7rem under it), with room to read them apart. */
+  .explore__panel .explore-panel__body .explore-panel__title {
+    margin-top: 2.5rem;
   }
 }
 
@@ -92,24 +153,28 @@
 }
 
 /* --- The bar over the figure: the tabs on the left, the controls on the right, on one line
-   that wraps where the screen is narrow; on a phone the controls come first, two per row. */
+   that wraps where the screen is narrow; on a phone the controls come first, two per row.
+   One rule only, the bar's: the tabs and the values of the controls stand on it, and the
+   chosen tab's mark lies on it. */
 .explore__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--color-grid);
 }
 
+.explore__figure {
+  margin-top: 0.75rem;
+}
+
 /* The controls (a pattern the municipality page reuses): native selects, light, a small
-   label over the value in larger text, a chevron and a thin rule under it, no box. */
+   label over the value in larger text and a chevron, no box and no rule of their own. */
 .explore__controls {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
-  padding-bottom: 0.5rem;
 }
 
 @media (max-width: 47.99rem) {
@@ -140,7 +205,7 @@
   content: "";
   position: absolute;
   right: 0.3rem;
-  bottom: 1rem;
+  bottom: 1.25rem;
   width: 0.4rem;
   height: 0.4rem;
   border-right: 1.5px solid var(--color-text-secondary);
@@ -156,12 +221,28 @@
   color: var(--color-text);
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--color-text-muted);
   border-radius: 0;
-  padding: 0.15rem 1.4rem 0.2rem 0;
+  padding: 0.15rem 1.4rem 0.45rem 0;
   width: 100%;
   field-sizing: content;
   cursor: pointer;
+}
+
+/* On a phone the controls sit in a grid of their own above the tabs, away from the bar's
+   rule: each keeps a thin rule under its value. */
+@media (max-width: 47.99rem) {
+  .explore__controls {
+    padding-bottom: 0.5rem;
+  }
+
+  .explore__control select {
+    border-bottom: 1px solid var(--color-text-muted);
+    padding-bottom: 0.2rem;
+  }
+
+  .explore__control::after {
+    bottom: 1rem;
+  }
 }
 
 /* Under the pointer, and when a link to /explorar/#foco lands on the choice of state. */
@@ -643,11 +724,6 @@ html:not(.js) .explore__loading {
 }
 
 /* --- Side panel (ExplorePanel.tsx): the territory in focus, its series and the states. --- */
-.explore-panel {
-  border-top: 1px solid var(--color-text);
-  padding-top: 0.75rem;
-}
-
 .explore-panel__kicker {
   margin: 0;
 }
@@ -742,7 +818,8 @@ html:not(.js) .explore__loading {
   height: 7.8rem;
 }
 
-/* Two classes: the global .kicker (margin 0) may come after this file. */
+/* Two classes: the global .kicker (margin 0) may come after this file. On a computer the
+   margin clears the years under the series' axis. */
 .explore-panel .explore-panel__title {
   margin: 2rem 0 0;
   font-family: var(--font-mono);
