@@ -14,8 +14,12 @@ validated by scripts/check_visual_identity.py). Reads marts.agg_climate_yield_as
 serve.serve_analysis_headline in the Postgres configured by .env and writes two PNGs with solid
 backgrounds (light: #ffffff, dark: #0d1117, the GitHub page colours), so the image also reads
 well outside GitHub. The README picks one per theme with <picture>.
-Sized to stay legible when shown about 800 px wide. Usage:
-    uv run python scripts/make_readme_chart.py [--state RS] [--out docs/img]
+Sized to stay legible when shown about 800 px wide.
+
+It also writes the README's finding (two short paragraphs between the markers
+<!-- finding:start --> and <!-- finding:end -->) from the same row of
+serve.serve_analysis_headline, so the text and the chart never disagree. Usage:
+    uv run python scripts/make_readme_chart.py [--state RS] [--out docs/img] [--readme README.md]
 """
 
 from __future__ import annotations
@@ -64,9 +68,14 @@ order by territory_id, harvest_year
 
 HEADLINE_SQL = """
 select state_years, mean_anomaly_water_deficit_years, mean_anomaly_other_years,
-    below_trend_share_water_deficit_years, below_trend_share_all_years
+    below_trend_share_water_deficit_years, below_trend_share_all_years,
+    water_deficit_state_years, first_year, last_year,
+    regions_with_positive_correlation, regions_with_correlation
 from serve.serve_analysis_headline
 """
+
+FINDING_START = "<!-- finding:start -->"
+FINDING_END = "<!-- finding:end -->"
 
 
 def fetch(state: str) -> tuple[list[tuple], list[tuple], dict[str, float]]:
@@ -85,8 +94,43 @@ def fetch(state: str) -> tuple[list[tuple], list[tuple], dict[str, float]]:
         "mean_other": 100 * float(row[2]),
         "hit": 100 * float(row[3]),
         "base": 100 * float(row[4]),
+        "state_years": int(row[0]),
+        "deficit_years": int(row[5]),
+        "first_year": int(row[6]),
+        "last_year": int(row[7]),
+        "regions_positive": int(row[8]),
+        "regions": int(row[9]),
     }
     return series, stacked, headline
+
+
+def integer(n: int) -> str:
+    """5.571 (the Brazilian thousands separator)."""
+    return f"{n:,d}".replace(",", ".")
+
+
+def finding_markdown(h: dict) -> str:
+    """The README's finding, in Portuguese, with the numbers of serve_analysis_headline."""
+    return (
+        f"Nas **{integer(h['deficit_years'])} safras estaduais** de soja "
+        "(a soja de uma UF num ano) com seca na floração e no enchimento dos grãos, "
+        f"de {h['first_year']} a {h['last_year']}, "
+        f"**{round(h['hit'])}%** ficaram abaixo da tendência de rendimento, contra "
+        f"**{round(h['base'])}%** de todas as {integer(h['state_years'])}. "
+        f"Em **{integer(h['regions_positive'])} das {integer(h['regions'])}** regiões imediatas "
+        "produtoras, a correlação entre o balanço hídrico e o rendimento é positiva: mais água "
+        "na floração, rendimento maior.\n\n"
+        "É uma associação, não uma causa: preço, pragas e tecnologia também entram no rendimento."
+    )
+
+
+def replace_finding(readme: str, finding: str) -> str:
+    """The README with the text between the finding markers replaced (exactly one pair)."""
+    if readme.count(FINDING_START) != 1 or readme.count(FINDING_END) != 1:
+        raise SystemExit(f"the README needs exactly one {FINDING_START} and one {FINDING_END}")
+    head, rest = readme.split(FINDING_START)
+    _, tail = rest.split(FINDING_END)
+    return f"{head}{FINDING_START}\n{finding}\n{FINDING_END}{tail}"
 
 
 def signed(value: float, suffix: str = "") -> str:
@@ -256,11 +300,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--state", default="RS", help="state abbreviation (default: RS)")
     parser.add_argument("--out", default="docs/img", help="output folder (default: docs/img)")
+    parser.add_argument(
+        "--readme", default="README.md", help="README to update (default: README.md)"
+    )
     args = parser.parse_args()
     series, stacked, headline = fetch(args.state)
     for theme in vi.THEMES:
         out = Path(args.out) / f"soybean_yield_anomaly_{args.state.lower()}_{theme}.png"
         render(args.state, series, stacked, headline, theme, out)
+    readme = Path(args.readme)
+    readme.write_text(
+        replace_finding(readme.read_text(encoding="utf-8"), finding_markdown(headline)),
+        encoding="utf-8",
+    )
+    print(f"wrote the finding in {readme}")
 
 
 if __name__ == "__main__":
