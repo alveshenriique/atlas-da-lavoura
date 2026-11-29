@@ -171,5 +171,12 @@ Os testes, o build e a publicação estão em [web/README.md](web/README.md).
 - [docs/VALIDACAO.md](docs/VALIDACAO.md): a validação externa contra o IBGE e a Conab, a análise de sensibilidade e as correções da auditoria.
 - [docs/CONTRATO_DE_DADOS.md](docs/CONTRATO_DE_DADOS.md): os arquivos que o site lê, o significado de cada valor e as regras de validade garantidas nos dados.
 - [Documentação dos modelos do dbt](https://docs.atlasdalavoura.com.br/): linhagem, descrição de cada tabela e coluna e os testes.
+- [SECURITY.md](SECURITY.md): como avisar uma falha de segurança de forma privada.
 
-Os dados climáticos são do BR-DWGD (Xavier, A. C., Scanlon, B. R., King, C. W., & Alves, A. I. (2022). New improved Brazilian daily weather gridded data (1961–2020). *International Journal of Climatology*, 42(16), 8390–8404. https://doi.org/10.1002/joc.7731).
+## Licença
+
+O código está sob a [licença MIT](LICENSE).
+
+Ela não vale para os dados. Os dados do IBGE, do Banco Central, da Conab e do BR-DWGD continuam sob os termos de cada fonte, o que inclui os recortes versionados aqui (seeds do dbt e amostras de teste) e o pacote de dados do site. A atribuição e as condições de uso de cada fonte estão na [página Método](https://atlasdalavoura.com.br/metodo/#fontes) e no [`catalog.json`](https://atlasdalavoura.com.br/data/2026.11.10/catalog.json) do pacote, gerado de [`sources.py`](src/atlas_da_lavoura/serving/sources.py). As fontes tipográficas IBM Plex seguem a SIL Open Font License 1.1, com o texto da licença junto dos arquivos.
+
+Quem usar os dados climáticos precisa citar o BR-DWGD: Xavier, A. C., Scanlon, B. R., King, C. W., & Alves, A. I. (2022). New improved Brazilian daily weather gridded data (1961–2020). *International Journal of Climatology*, 42(16), 8390–8404. https://doi.org/10.1002/joc.7731
