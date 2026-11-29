@@ -56,34 +56,34 @@ O gráfico e o achado acima são gerados por `scripts/make_readme_chart.py` a pa
 ## Arquitetura
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph fontes [Fontes públicas]
+        direction LR
         sidra[IBGE SIDRA 5457<br>Produção Agrícola Municipal]
         loc[IBGE Localidades<br>e malha municipal]
         sgs[Banco Central SGS 433<br>IPCA]
         dwgd[BR-DWGD v3.2.4<br>clima diário em grade]
         conab[Conab<br>calendário e safras]
     end
-    ing[Ingestão em Python]
-    raw[(Parquet<br>camada raw)]
+    ing[Ingestão em Python] --> raw[(Parquet<br>camada raw)]
+    sidra & loc & sgs & dwgd & conab --> ing
     subgraph local [Desenvolvimento e CI]
-        pg[(PostgreSQL<br>com o clima diário)]
-        dbtpg[dbt<br>staging, intermediate, marts]
+        pg[(PostgreSQL<br>com o clima diário)] --> dbtpg[dbt<br>staging, intermediate, marts]
     end
     subgraph producao [Produção]
-        bq[(BigQuery sandbox<br>sem o clima diário)]
-        dbtbq[dbt<br>os mesmos modelos]
+        bq[(BigQuery sandbox<br>sem o clima diário)] --> dbtbq[dbt<br>os mesmos modelos]
     end
-    sidra & loc & sgs & dwgd & conab --> ing --> raw
-    raw -->|COPY| pg --> dbtpg
+    raw -->|COPY| pg
     dbtpg -->|indicadores climáticos por janela| raw
-    raw -->|load jobs| bq --> dbtbq
+    raw -->|load jobs| bq
     dbtpg --> docs[dbt docs<br>docs.atlasdalavoura.com.br]
-    dbtbq --> serve[camada de servir<br>JSON e TopoJSON]
-    serve --> rel[(pacote de dados<br>release do GitHub)]
-    rel -->|sha256 conferido| build[build do site<br>Astro e React]
-    build --> cf[Cloudflare<br>atlasdalavoura.com.br]
-    cf --> verify[verificação<br>do site no ar]
+    subgraph web [Site]
+        serve[camada de servir<br>JSON e TopoJSON] --> rel[(pacote de dados<br>release do GitHub)]
+        rel -->|sha256 conferido| build[build do site<br>Astro e React]
+        build --> cf[Cloudflare<br>atlasdalavoura.com.br]
+        cf --> verify[verificação<br>do site no ar]
+    end
+    dbtbq --> serve
 ```
 
 O CI roda o pipeline inteiro, da carga ao último teste do dbt, sobre uma amostra real de 7 municípios versionada no repositório. Em produção, o BigQuery recebe tudo menos o clima diário: os indicadores climáticos por janela, calculados no Postgres, sobem como uma fonte derivada. O site nunca consulta o warehouse: ele lê arquivos estáticos, gerados a partir dele, servidos pela CDN. Os detalhes estão em [BigQuery em produção](docs/DECISOES.md#bigquery-em-produção-sandbox-e-arquitetura-enxuta), [Camada de servir dados](docs/DECISOES.md#camada-de-servir-dados-arquivos-estáticos-para-o-site) e [Publicação do site](docs/DECISOES.md#publicação-do-site-fase-12).
